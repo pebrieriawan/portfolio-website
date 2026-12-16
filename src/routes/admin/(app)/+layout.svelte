@@ -1,0 +1,121 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { fade, fly } from 'svelte/transition';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import Sidebar from '#lib/components/admin/Sidebar.svelte';
+	import Topbar from '#lib/components/admin/Topbar.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+
+	let { data, children } = $props();
+	let confirmSignOut = $state(false);
+	let drawer = $state(false);
+
+	const crumbsFor: Record<string, string[]> = {
+		'/admin/(app)': ['General', 'Overview'],
+		'/admin/(app)/profile': ['General', 'Profile'],
+		'/admin/(app)/projects': ['Content', 'Projects'],
+		'/admin/(app)/projects/new': ['Content', 'Projects', 'Add project'],
+		'/admin/(app)/projects/[id]': ['Content', 'Projects', 'Edit project'],
+		'/admin/(app)/tech-stack': ['Content', 'Tech stack'],
+		'/admin/(app)/social-links': ['Content', 'Social links'],
+		'/admin/(app)/settings': ['Account', 'Settings']
+	};
+	const crumbs = $derived(
+		(crumbsFor[page.route.id ?? ''] ?? ['Admin']).map((label) => ({
+			label,
+			href: label === 'Projects' ? '/admin/projects' : undefined
+		}))
+	);
+	const title = $derived(crumbs[crumbs.length - 1].label);
+</script>
+
+<svelte:head>
+	<title>{title} · Admin</title>
+</svelte:head>
+
+<div class="shell">
+	<div class="side desktop">
+		<Sidebar profile={data.profile} onsignout={() => (confirmSignOut = true)} />
+	</div>
+
+	{#if drawer}
+		<div class="drawer-scrim" transition:fade={{ duration: 150 }} onclick={() => (drawer = false)} aria-hidden="true"></div>
+		<div class="side drawer" transition:fly={{ x: -240, duration: 220 }}>
+			<Sidebar
+				profile={data.profile}
+				onnavigate={() => (drawer = false)}
+				onsignout={() => {
+					drawer = false;
+					confirmSignOut = true;
+				}}
+			/>
+		</div>
+	{/if}
+
+	<div class="main">
+		<Topbar {crumbs} onmenu={() => (drawer = true)} />
+		<div class="body">
+			{@render children()}
+		</div>
+	</div>
+</div>
+
+{#if confirmSignOut}
+	<Modal title="Sign out?" description="You will need to sign in again to edit your site." onclose={() => (confirmSignOut = false)}>
+		{#snippet footer()}
+			<Button onclick={() => (confirmSignOut = false)}>Cancel</Button>
+			<form method="POST" action="/admin/logout">
+				<Button type="submit" variant="danger"><LogOut size={16} /> Sign out</Button>
+			</form>
+		{/snippet}
+	</Modal>
+{/if}
+
+<style>
+	.shell {
+		display: flex;
+		min-height: 100dvh;
+		background: var(--bg-page);
+	}
+	.side.desktop {
+		position: sticky;
+		top: 0;
+		height: 100dvh;
+		flex: none;
+	}
+	.main {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		width: 100%;
+		max-width: 1200px;
+		padding: 28px 32px 32px;
+	}
+	.drawer-scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 70;
+		background: var(--scrim);
+	}
+	.side.drawer {
+		position: fixed;
+		inset: 0 auto 0 0;
+		z-index: 71;
+		box-shadow: var(--shadow-pop);
+	}
+	@media (max-width: 900px) {
+		.side.desktop {
+			display: none;
+		}
+		.body {
+			padding: 20px 16px 32px;
+		}
+	}
+</style>
