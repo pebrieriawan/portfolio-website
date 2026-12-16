@@ -3,6 +3,8 @@
  * Items are elements with [data-sort-item] inside the container. While
  * dragging, a lifted copy follows the pointer and the item's own place
  * shows as a drop slot; animate:flip on the items moves the others.
+ * The lifted copy stays inside the container: lists move up and down
+ * only, grids (axis 'xy') move both ways.
  */
 export interface SortableOptions<T> {
 	items: () => T[];
@@ -10,6 +12,8 @@ export interface SortableOptions<T> {
 	key: (item: T) => string | number;
 	container: () => HTMLElement | undefined;
 	onend: (items: T[]) => void;
+	/** 'y' for lists (default), 'xy' for grids that wrap. */
+	axis?: 'y' | 'xy';
 }
 
 export class Sortable<T> {
@@ -17,6 +21,7 @@ export class Sortable<T> {
 
 	#ghost: HTMLElement | null = null;
 	#offset = { x: 0, y: 0 };
+	#size = { width: 0, height: 0 };
 	#before = '';
 	#opts: SortableOptions<T>;
 
@@ -40,6 +45,7 @@ export class Sortable<T> {
 		const rect = el.getBoundingClientRect();
 		this.#before = this.#order();
 		this.#offset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+		this.#size = { width: rect.width, height: rect.height };
 
 		const ghost = el.cloneNode(true) as HTMLElement;
 		ghost.removeAttribute('data-sort-item');
@@ -62,14 +68,27 @@ export class Sortable<T> {
 
 	#move = (e: PointerEvent) => {
 		if (this.dragging === null || !this.#ghost) return;
-		this.#ghost.style.left = `${e.clientX - this.#offset.x}px`;
-		this.#ghost.style.top = `${e.clientY - this.#offset.y}px`;
+		const box = this.#opts.container()?.getBoundingClientRect();
+		const { width, height } = this.#size;
+		let left = e.clientX - this.#offset.x;
+		let top = e.clientY - this.#offset.y;
+		if (box) {
+			// Keep the lifted copy inside the card.
+			if (this.#opts.axis !== 'xy') left = box.left;
+			left = clamp(left, box.left, box.right - width);
+			top = clamp(top, box.top, box.bottom - height);
+		}
+		this.#ghost.style.left = `${left}px`;
+		this.#ghost.style.top = `${top}px`;
 
+		// Drop where the middle of the lifted copy is.
+		const cx = left + width / 2;
+		const cy = top + height / 2;
 		let nearest = this.dragging;
 		let best = Infinity;
 		this.#elements().forEach((el, i) => {
 			const r = el.getBoundingClientRect();
-			const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+			const d = Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2));
 			if (d < best) {
 				best = d;
 				nearest = i;
@@ -110,4 +129,8 @@ export class Sortable<T> {
 		// Keep focus on the handle that moved.
 		requestAnimationFrame(() => this.#elements()[to]?.querySelector<HTMLElement>('[data-sort-handle]')?.focus());
 	};
+}
+
+function clamp(value: number, min: number, max: number) {
+	return Math.max(min, Math.min(value, Math.max(min, max)));
 }

@@ -26,6 +26,7 @@
 		set: (items) => (badges = items),
 		key: (b) => b.id,
 		container: () => list,
+		axis: 'xy',
 		onend: async (items) => {
 			const res = await api('/admin/api/badges/reorder', 'POST', { ids: items.map((b) => b.id) });
 			toast(res.ok ? 'Order saved' : res.message, res.ok ? 'success' : 'error');
