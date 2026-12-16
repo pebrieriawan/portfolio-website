@@ -1,8 +1,21 @@
+import { json, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { getSettings } from '#lib/server/settings.ts';
+import { validateSession } from '#lib/server/auth.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const isAdmin = event.url.pathname.startsWith('/admin');
+	const { pathname } = event.url;
+	const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+	const secure = event.url.protocol === 'https:';
+
+	event.locals.admin = isAdmin ? await validateSession(event.cookies, secure) : false;
+
+	// Everything under /admin needs a session, except the sign-in page.
+	if (isAdmin && !event.locals.admin && pathname !== '/admin/login') {
+		if (pathname.startsWith('/admin/api/')) return json({ message: 'Sign in again.' }, { status: 401 });
+		redirect(303, '/admin/login');
+	}
+
 	const settings = await getSettings();
 
 	// Visitors pick light or dark with the toggle; otherwise the default mode
@@ -12,7 +25,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	let attrs = mode === 'light' || mode === 'dark' ? `data-theme="${mode}"` : '';
 	if (!isAdmin && settings.theme.accent !== 'amber') attrs += ` data-accent="${settings.theme.accent}"`;
 
-	return resolve(event, {
+	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%theme.attrs%', attrs)
 	});
+
+	response.headers.set('x-frame-options', 'DENY');
+	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	if (isAdmin) {
+		response.headers.set('cache-control', 'no-store');
+		response.headers.set('x-robots-tag', 'noindex');
+	}
+	return response;
 };

@@ -1,0 +1,11 @@
+<script lang="ts">
+	import Toaster from '#lib/components/ui/Toaster.svelte';
+	let { children } = $props();
+</script>
+
+<svelte:head>
+	<meta name="robots" content="noindex" />
+</svelte:head>
+
+{@render children()}
+<Toaster />
