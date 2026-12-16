@@ -2,11 +2,13 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 
 /**
  * Switches between light and dark and remembers the choice in a cookie.
- * Where the browser supports view transitions, the new theme grows in a circle
- * from the theme button (`origin`) until it covers the page. Elsewhere the
- * colors fade, and with reduced motion the switch is instant.
+ * Where the browser supports view transitions it plays the circle reveal from
+ * the design reference: going dark, a dark circle grows from the top-right
+ * corner while its center moves to the middle of the screen until it covers
+ * everything; going light, that dark circle shrinks back into the corner.
+ * Elsewhere the colors fade, and with reduced motion the switch is instant.
  */
-export function toggleTheme(cookieName: 'theme' | 'admin_theme', origin?: { x: number; y: number }) {
+export function toggleTheme(cookieName: 'theme' | 'admin_theme') {
 	const root = document.documentElement;
 	const next = currentTheme() === 'dark' ? 'light' : 'dark';
 	document.cookie = `${cookieName}=${next}; path=/; max-age=31536000; samesite=lax`;
@@ -17,19 +19,27 @@ export function toggleTheme(cookieName: 'theme' | 'admin_theme', origin?: { x: n
 	if (reducedMotion()) {
 		apply();
 	} else if (document.startViewTransition) {
-		const x = origin?.x ?? innerWidth / 2;
-		const y = origin?.y ?? innerHeight / 2;
-		// Far enough to reach the furthest corner of the screen.
-		const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+		const w = innerWidth;
+		const h = innerHeight;
+		const corner = `circle(0px at ${w}px 0px)`;
+		const full = `circle(${Math.hypot(w / 2, h / 2)}px at ${w / 2}px ${h / 2}px)`;
+		// The dark snapshot is always the one on top (see app.css).
+		root.dataset.themeSwitch = next;
 		const transition = document.startViewTransition(apply);
 		transition.ready
 			.then(() => {
 				root.animate(
-					{ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-					{ duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+					{ clipPath: next === 'dark' ? [corner, full] : [full, corner] },
+					{
+						duration: 300,
+						easing: 'ease-out',
+						fill: 'forwards',
+						pseudoElement: next === 'dark' ? '::view-transition-new(root)' : '::view-transition-old(root)'
+					}
 				);
 			})
 			.catch(() => {});
+		transition.finished.finally(() => delete root.dataset.themeSwitch);
 	} else {
 		// Colors only for this one switch, so page load and accent changes stay instant.
 		root.classList.add('theme-switching');

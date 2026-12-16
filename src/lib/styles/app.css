@@ -238,13 +238,14 @@
 }
 
 /* Light and dark switch (see lib/theme.ts). */
-/* The new theme grows in a circle over the old one, so no cross-fade. */
+/* Circle reveal: the dark snapshot sits on top and is clipped by a circle. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation: none;
 	mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+:root[data-theme-switch='dark']::view-transition-new(root),
+:root[data-theme-switch='light']::view-transition-old(root) {
 	z-index: 1;
 }
 :root.theme-switching,
