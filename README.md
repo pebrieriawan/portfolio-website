@@ -102,7 +102,7 @@ src/
 ## How things work
 
 - **Theme.** Visitors get the default mode from Settings (Light, Dark or Match device). The theme button saves their choice in a cookie. The admin has its own theme cookie.
-- **Stats.** The overview counts visitors once per day (hashed IP and browser, no cookies), project clicks and CV downloads. Bots and your own admin visits are not counted.
+- **Stats.** The overview counts visitors once per day (hashed IP and browser, no cookies) and CV downloads. Bots and your own admin visits are not counted.
 - **GitHub import.** Admin > Projects > Import from GitHub lists your public repositories through the GitHub REST API (no forks, archived or empty repos). Pick some and review each one before it's added. Already imported repos are marked.
 - **Security.** Admin pages and APIs need a session. Five wrong passwords from one address in 15 minutes are blocked. Admin pages aren't indexed or framed, and uploaded SVGs are served in a sandbox.
 
