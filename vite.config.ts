@@ -13,5 +13,9 @@ export default defineConfig({
 			// Runs as a plain Node.js server (see README for hosting options).
 			adapter: adapter()
 		})
-	]
+	],
+	build: {
+		// Keep fonts as separate files: the browser only downloads the subsets a page uses.
+		assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined)
+	}
 });
