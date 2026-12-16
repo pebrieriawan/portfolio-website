@@ -1,0 +1,166 @@
+<script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
+	import { untrack } from 'svelte';
+	import Plus from '@lucide/svelte/icons/plus';
+	import X from '@lucide/svelte/icons/x';
+	import GripVertical from '@lucide/svelte/icons/grip-vertical';
+	import PageHeader from '#lib/components/admin/PageHeader.svelte';
+	import LogoSearchModal from '#lib/components/admin/LogoSearchModal.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { Sortable } from '#lib/sortable.svelte.ts';
+	import { api } from '#lib/actions.ts';
+	import { toast } from '#lib/toast.svelte.ts';
+
+	let { data } = $props();
+	type Badge = (typeof data.badges)[number];
+
+	let badges = $state<Badge[]>(untrack(() => data.badges));
+	let adding = $state(false);
+	let list = $state<HTMLElement>();
+
+	const sortable = new Sortable<Badge>({
+		items: () => badges,
+		set: (items) => (badges = items),
+		key: (b) => b.id,
+		container: () => list,
+		onend: async (items) => {
+			const res = await api('/admin/api/badges/reorder', 'POST', { ids: items.map((b) => b.id) });
+			toast(res.ok ? 'Order saved' : res.message, res.ok ? 'success' : 'error');
+		}
+	});
+
+	async function remove(b: Badge) {
+		const before = badges;
+		badges = badges.filter((x) => x.id !== b.id);
+		const res = await api(`/admin/api/badges/${b.id}`, 'DELETE');
+		if (res.ok) toast('Badge removed');
+		else {
+			badges = before;
+			toast(res.message, 'error');
+		}
+	}
+
+	async function add(r: { ref: string; label: string }) {
+		const res = await api<Badge>('/admin/api/badges', 'POST', { name: r.label, icon: r.ref });
+		if (!res.ok) return toast(res.message, 'error');
+		badges = [...badges, { ...res.data, position: badges.length }];
+		toast('Badge added');
+	}
+</script>
+
+<PageHeader title="Tech stack" subtitle="Languages and tools shown as badges on your home page.">
+	{#snippet actions()}
+		<Button variant="primary" onclick={() => (adding = true)}><Plus size={16} /> Add badge</Button>
+	{/snippet}
+</PageHeader>
+
+<Card title="Badges" description="Click × to remove a badge. Drag to change the order.">
+	<ul class="chips" bind:this={list}>
+		{#each badges as b, i (b.id)}
+			<li
+				class="chip"
+				class:slot={sortable.dragging === i}
+				data-sort-item
+				animate:flip={{ duration: 180 }}
+				out:fade={{ duration: 120 }}
+			>
+				<button
+					type="button"
+					class="grip"
+					aria-label="Drag to reorder {b.name}. Or use the arrow keys."
+					data-sort-handle
+					onpointerdown={(e) => sortable.start(e, i)}
+					onkeydown={(e) => sortable.keydown(e, i)}
+				>
+					<GripVertical size={14} />
+				</button>
+				<Icon icon={b.icon} svg={b.iconSvg} size={16} />
+				<span class="name">{b.name}</span>
+				<button type="button" class="remove" aria-label="Remove {b.name}" onclick={() => remove(b)}><X size={14} /></button>
+			</li>
+		{:else}
+			<li class="empty t-small muted">No badges yet. Add the languages and tools you use.</li>
+		{/each}
+	</ul>
+</Card>
+
+{#if adding}
+	<LogoSearchModal
+		title="Add badge"
+		count={data.logoCount}
+		taken={badges.map((b) => b.icon)}
+		onpick={add}
+		onclose={() => (adding = false)}
+	/>
+{/if}
+
+<style>
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		padding: 0 6px 0 4px;
+		border-radius: 18px;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.6;
+		transition: border-color 0.15s ease;
+	}
+	.chip:hover {
+		border-color: var(--border-strong);
+	}
+	.chip.slot {
+		background: transparent;
+		border: 1.5px dashed var(--border-strong);
+	}
+	.chip.slot > :global(*) {
+		visibility: hidden;
+	}
+	.grip {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 28px;
+		border-radius: 6px;
+		color: var(--text-muted);
+		cursor: grab;
+		touch-action: none;
+	}
+	.grip:hover {
+		color: var(--text-primary);
+	}
+	.remove {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 12px;
+		color: var(--text-muted);
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease;
+	}
+	.remove:hover {
+		background: var(--danger-bg);
+		color: var(--danger-text);
+	}
+	.empty {
+		padding: 12px 0;
+	}
+</style>
