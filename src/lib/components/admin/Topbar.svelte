@@ -88,6 +88,16 @@
 			background-color 0.15s ease,
 			color 0.15s ease;
 	}
+	/* Theme and View site sit in outlined square buttons, as in the design. */
+	.icon-btn,
+	.right :global(.toggle) {
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+	}
+	.icon-btn:hover,
+	.right :global(.toggle:hover) {
+		border-color: var(--border-strong);
+	}
 	.icon-btn:hover,
 	.menu:hover {
 		background: var(--bg-subtle);
