@@ -13,3 +13,20 @@ export function readId(value: string): number {
 	if (!Number.isInteger(id) || id <= 0) error(404, 'Not found');
 	return id;
 }
+
+/**
+ * The visitor's IP address. Behind a proxy such as Azure App Service the forwarded
+ * address can carry a port ("1.2.3.4:5678"), which is dropped so one person counts once.
+ */
+export function clientIp(getClientAddress: () => string): string {
+	let ip: string;
+	try {
+		ip = getClientAddress();
+	} catch {
+		return 'unknown';
+	}
+	const v6 = ip.match(/^\[([^\]]+)\](?::\d+)?$/);
+	if (v6) return v6[1];
+	const v4 = ip.match(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/);
+	return v4 ? v4[1] : ip;
+}

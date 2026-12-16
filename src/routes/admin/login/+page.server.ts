@@ -8,6 +8,7 @@ import {
 	verifyPassword
 } from '#lib/server/auth.ts';
 import { getSettings } from '#lib/server/settings.ts';
+import { clientIp } from '#lib/server/http.ts';
 
 export async function load({ locals }) {
 	if (locals.admin) redirect(303, '/admin');
@@ -20,7 +21,7 @@ export const actions = {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '').trim().toLowerCase();
 		const password = String(form.get('password') ?? '');
-		const ip = getClientAddress();
+		const ip = clientIp(getClientAddress);
 
 		if (isRateLimited(ip)) {
 			return fail(429, { email, message: 'Too many tries. Wait a few minutes and try again.' });
