@@ -1,11 +1,12 @@
 import { fail } from '@sveltejs/kit';
 import { getSettings, saveSettings } from '#lib/server/settings.ts';
 import { endOtherSessions, getAdmin, setAdminEmail, setAdminPassword, verifyPassword } from '#lib/server/auth.ts';
+import { HEX } from '#lib/accent.ts';
 import type { Accent, SectionSettings, SiteSettings, ThemeMode, ThemeSettings } from '#lib/types.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODES: ThemeMode[] = ['light', 'dark', 'system'];
-const ACCENTS: Accent[] = ['amber', 'orange', 'rose', 'fuchsia', 'violet', 'blue', 'teal', 'green'];
+const ACCENTS: Accent[] = ['amber', 'orange', 'rose', 'fuchsia', 'violet', 'blue', 'teal', 'green', 'custom'];
 
 export async function load() {
 	const { site, theme, sections } = await getSettings();
@@ -27,9 +28,11 @@ export const actions = {
 		};
 		const mode = get('defaultMode') as ThemeMode;
 		const accent = get('accent') as Accent;
+		const customAccent = get('customAccent').toLowerCase();
 		const theme: ThemeSettings = {
 			defaultMode: MODES.includes(mode) ? mode : 'system',
 			accent: ACCENTS.includes(accent) ? accent : 'amber',
+			customAccent: HEX.test(customAccent) ? customAccent : (await getSettings()).theme.customAccent,
 			showThemeSwitch: on('showThemeSwitch'),
 			showMenuLinks: on('showMenuLinks')
 		};

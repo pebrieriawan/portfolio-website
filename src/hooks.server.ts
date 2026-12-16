@@ -2,6 +2,7 @@ import { json, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { getSettings } from '#lib/server/settings.ts';
 import { validateSession } from '#lib/server/auth.ts';
+import { accentStyle } from '#lib/accent.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
@@ -25,6 +26,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	let attrs = mode === 'light' || mode === 'dark' ? `data-theme="${mode}"` : '';
 	// The accent color applies to the website and the admin alike.
 	if (settings.theme.accent !== 'amber') attrs += ` data-accent="${settings.theme.accent}"`;
+	// A custom accent brings its own colors, worked out from the one HEX value.
+	if (settings.theme.accent === 'custom') attrs += ` style="${accentStyle(settings.theme.customAccent)}"`;
 
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%theme.attrs%', attrs)

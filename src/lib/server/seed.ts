@@ -24,6 +24,7 @@ export const defaultSettings: Settings = {
 	theme: {
 		defaultMode: 'system',
 		accent: 'amber',
+		customAccent: '#0d9488',
 		showThemeSwitch: true,
 		showMenuLinks: true
 	},

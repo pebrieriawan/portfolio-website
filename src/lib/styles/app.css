@@ -237,6 +237,28 @@
 	}
 }
 
+/* Custom accent: values come from the style on <html> (see lib/accent.ts). */
+:root[data-accent='custom'] {
+	--accent: var(--ca-accent);
+	--accent-subtle: var(--ca-subtle);
+	--accent-strong: var(--ca-strong);
+	--accent-on: var(--ca-on);
+}
+:root[data-theme='dark'][data-accent='custom'] {
+	--accent: var(--ca-dark-accent);
+	--accent-subtle: var(--ca-dark-subtle);
+	--accent-strong: var(--ca-dark-strong);
+	--accent-on: var(--ca-dark-on);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme])[data-accent='custom'] {
+		--accent: var(--ca-dark-accent);
+		--accent-subtle: var(--ca-dark-subtle);
+		--accent-strong: var(--ca-dark-strong);
+		--accent-on: var(--ca-dark-on);
+	}
+}
+
 /* Light and dark switch (see lib/theme.ts). */
 /* Circle reveal: the dark snapshot sits on top and is clipped by a circle. */
 ::view-transition-old(root),

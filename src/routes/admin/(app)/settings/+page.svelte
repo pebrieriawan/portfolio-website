@@ -16,6 +16,8 @@
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { toast } from '#lib/toast.svelte.ts';
+	import ColorPicker from '#lib/components/admin/ColorPicker.svelte';
+	import { applyAccent, contrast, toRgb } from '#lib/accent.ts';
 	import type { Accent, ThemeMode } from '#lib/types.ts';
 
 	let { data } = $props();
@@ -37,7 +39,14 @@
 		{ id: 'dark', label: 'Dark', icon: Moon },
 		{ id: 'system', label: 'Match device', icon: Monitor }
 	];
-	const accents: { id: Accent; label: string; color: string }[] = [
+	// Custom accent: the last swatch opens a color picker.
+	let customSwatch = $state<HTMLButtonElement>();
+	let pickerOpen = $state(false);
+	const customOn = $derived(
+		contrast(toRgb(values.theme.customAccent), [255, 255, 255]) >= 2.2 ? '#ffffff' : '#18181b'
+	);
+
+	const accents: { id: Exclude<Accent, 'custom'>; label: string; color: string }[] = [
 		{ id: 'amber', label: 'Amber', color: '#f59e0b' },
 		{ id: 'orange', label: 'Orange', color: '#f97316' },
 		{ id: 'rose', label: 'Rose', color: '#f43f5e' },
@@ -74,8 +83,7 @@
 				errors = {};
 				saved = JSON.parse(JSON.stringify(values));
 				// Show the new accent in the admin straight away.
-				if (values.theme.accent === 'amber') delete document.documentElement.dataset.accent;
-				else document.documentElement.dataset.accent = values.theme.accent;
+				applyAccent(values.theme.accent, values.theme.customAccent);
 				toast('Settings saved. Your site is updated.');
 				await update({ reset: false, invalidateAll: true });
 			} else if (result.type === 'failure') {
@@ -186,8 +194,36 @@
 									{#if values.theme.accent === a.id}<Check size={14} strokeWidth={2.5} />{/if}
 								</button>
 							{/each}
+							<button
+								bind:this={customSwatch}
+								type="button"
+								role="radio"
+								class="swatch custom"
+								class:chosen={values.theme.accent === 'custom'}
+								style:--swatch={values.theme.customAccent}
+								style:color={customOn}
+								aria-checked={values.theme.accent === 'custom'}
+								aria-label="Custom color {values.theme.customAccent.toUpperCase()}"
+								title="Custom color"
+								onclick={() => (pickerOpen = !pickerOpen)}
+							>
+								{#if values.theme.accent === 'custom'}<Check size={14} strokeWidth={2.5} />{/if}
+							</button>
 						</div>
+						{#if pickerOpen && customSwatch}
+							<ColorPicker
+								anchor={customSwatch}
+								value={values.theme.customAccent}
+								oncancel={() => (pickerOpen = false)}
+								onapply={(hex) => {
+									values.theme.customAccent = hex;
+									values.theme.accent = 'custom';
+									pickerOpen = false;
+								}}
+							/>
+						{/if}
 						<input type="hidden" name="accent" value={values.theme.accent} />
+						<input type="hidden" name="customAccent" value={values.theme.customAccent} />
 						<span class="t-caption muted">Used for the name underline and highlights.</span>
 					</div>
 					<div class="toggles">
@@ -371,6 +407,10 @@
 	}
 	.swatch[aria-checked='true'] {
 		box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--swatch);
+	}
+	/* Rainbow until a custom color is chosen, then that color. */
+	.swatch.custom:not(.chosen) {
+		background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #14b8a6, #3b82f6, #8b5cf6, #d946ef, #f43f5e);
 	}
 	.toggles {
 		display: flex;

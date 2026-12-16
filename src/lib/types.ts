@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type Accent = 'amber' | 'orange' | 'rose' | 'fuchsia' | 'violet' | 'blue' | 'teal' | 'green';
+export type Accent = 'amber' | 'orange' | 'rose' | 'fuchsia' | 'violet' | 'blue' | 'teal' | 'green' | 'custom';
 
 export interface Profile {
 	fullName: string;
@@ -21,6 +21,8 @@ export interface SiteSettings {
 export interface ThemeSettings {
 	defaultMode: ThemeMode;
 	accent: Accent;
+	/** HEX color used when accent is 'custom'. */
+	customAccent: string;
 	showThemeSwitch: boolean;
 	showMenuLinks: boolean;
 }
