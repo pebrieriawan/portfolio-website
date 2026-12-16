@@ -1,3 +1,5 @@
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createClient, type Client, type InValue } from '@libsql/client';
 import { env } from './env';
 import { defaultSettings, seedBadges, seedProjects, seedSocialLinks } from './seed';
@@ -67,6 +69,10 @@ const schema = [
 
 function getClient(): Client {
 	if (!client) {
+		// A local database file needs its folder, e.g. /home/data on Azure App Service.
+		if (env.databaseUrl.startsWith('file:')) {
+			mkdirSync(dirname(env.databaseUrl.replace(/^file:(\/\/)?/, '')), { recursive: true });
+		}
 		client = createClient({ url: env.databaseUrl, authToken: env.databaseAuthToken });
 	}
 	return client;
