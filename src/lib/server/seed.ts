@@ -8,9 +8,7 @@ export const defaultSettings: Settings = {
 		fullName: 'Pebri Eriawan',
 		shortName: 'PE',
 		greeting: "Hey, I'm",
-		location: 'Bali, Indonesia',
 		publicEmail: 'pebrieriawan01@gmail.com',
-		role: 'Programmer',
 		intro:
 			'A programmer and Information Systems graduate from Bali, Indonesia, building modern web apps, small tools, and fun side projects.',
 		photoFileId: null,

@@ -24,9 +24,7 @@
 		fullName: p.fullName,
 		shortName: p.shortName,
 		greeting: p.greeting,
-		location: p.location,
 		publicEmail: p.publicEmail,
-		role: p.role,
 		intro: p.intro
 	});
 	let saved = $state(untrack(() => pick(data.profile)));
@@ -189,7 +187,13 @@
 
 		<Card title="Basic info" description="Your name and the text people see first.">
 			<div class="fields">
-				<TextField label="Full name" name="fullName" bind:value={values.fullName} error={errors.fullName} />
+				<TextField
+					label="Full name"
+					name="fullName"
+					bind:value={values.fullName}
+					error={errors.fullName}
+					helper="Shown on the home page."
+				/>
 				<TextField
 					label="Short name"
 					name="shortName"
@@ -198,7 +202,6 @@
 					helper="Used in the logo."
 				/>
 				<TextField label="Greeting" name="greeting" bind:value={values.greeting} helper="Shown before your name." />
-				<TextField label="Location" name="location" bind:value={values.location} />
 				<TextField
 					label="Public email"
 					name="publicEmail"
@@ -207,7 +210,6 @@
 					error={errors.publicEmail}
 					helper="Used by Send email and Get in touch."
 				/>
-				<TextField label="Role" name="role" bind:value={values.role} />
 				<div class="wide">
 					<TextField
 						label="Intro"

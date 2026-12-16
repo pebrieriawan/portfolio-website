@@ -15,8 +15,6 @@
 			'@context': 'https://schema.org',
 			'@type': 'Person',
 			name: s.profile.fullName,
-			jobTitle: s.profile.role || undefined,
-			address: s.profile.location || undefined,
 			email: s.profile.publicEmail ? `mailto:${s.profile.publicEmail}` : undefined,
 			url,
 			sameAs: data.socialLinks.filter((l) => /^https?:/.test(l.url)).map((l) => l.url)

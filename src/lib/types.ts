@@ -5,9 +5,7 @@ export interface Profile {
 	fullName: string;
 	shortName: string;
 	greeting: string;
-	location: string;
 	publicEmail: string;
-	role: string;
 	intro: string;
 	photoFileId: string | null;
 	cvFileId: string | null;

@@ -19,9 +19,7 @@ export const actions = {
 			fullName: get('fullName'),
 			shortName: get('shortName'),
 			greeting: get('greeting'),
-			location: get('location'),
 			publicEmail: get('publicEmail'),
-			role: get('role'),
 			intro: get('intro')
 		};
 		const errors: Partial<Record<keyof typeof values, string>> = {};
@@ -33,7 +31,12 @@ export const actions = {
 		if (Object.keys(errors).length) return fail(400, { errors });
 
 		const { profile } = await getSettings();
-		await saveSettings('profile', { ...profile, ...values } satisfies Profile);
+		// Only the current fields are kept, so older ones (role, location) drop out on save.
+		await saveSettings('profile', {
+			...values,
+			photoFileId: profile.photoFileId,
+			cvFileId: profile.cvFileId
+		} satisfies Profile);
 		return { saved: true };
 	},
 
