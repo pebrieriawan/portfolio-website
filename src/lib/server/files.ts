@@ -11,7 +11,7 @@ export async function saveFile(file: { name: string; mime: string; data: Uint8Ar
 	return id;
 }
 
-export async function getFile(id: string): Promise<(FileMeta & { data: Uint8Array }) | null> {
+export async function getFile(id: string): Promise<(FileMeta & { data: Uint8Array<ArrayBuffer> }) | null> {
 	const { rows } = await (await db()).execute({ sql: 'SELECT * FROM files WHERE id = ?', args: [id] });
 	const r = rows[0];
 	if (!r) return null;
