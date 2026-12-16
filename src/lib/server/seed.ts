@@ -6,9 +6,7 @@ import type { Settings } from '#lib/types.ts';
 export const defaultSettings: Settings = {
 	profile: {
 		fullName: 'Pebri Eriawan',
-		shortName: 'PE',
 		greeting: "Hey, I'm",
-		publicEmail: 'pebrieriawan01@gmail.com',
 		intro:
 			'A programmer and Information Systems graduate from Bali, Indonesia, building modern web apps, small tools, and fun side projects.',
 		photoFileId: null,
@@ -18,6 +16,7 @@ export const defaultSettings: Settings = {
 		title: 'Pebri Eriawan Portfolio',
 		description:
 			'Pebri Eriawan is a programmer from Bali, Indonesia, building modern web apps, small tools, and fun side projects.',
+		logoText: 'PE',
 		copyrightName: 'Pebri Eriawan',
 		footerNote: 'Made in Bali, Indonesia'
 	},

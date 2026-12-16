@@ -22,9 +22,7 @@
 
 	const pick = (p: typeof data.profile) => ({
 		fullName: p.fullName,
-		shortName: p.shortName,
 		greeting: p.greeting,
-		publicEmail: p.publicEmail,
 		intro: p.intro
 	});
 	let saved = $state(untrack(() => pick(data.profile)));
@@ -141,7 +139,7 @@
 								photoMenu = !photoMenu;
 							}}
 						>
-							<Avatar photoFileId={data.profile.photoFileId} initials={values.shortName || 'PE'} size={92} />
+							<Avatar photoFileId={data.profile.photoFileId} initials={data.logoText} size={92} />
 							<span class="pencil"><Pencil size={14} /></span>
 						</button>
 						{#if photoMenu}
@@ -194,21 +192,6 @@
 					bind:value={values.fullName}
 					error={errors.fullName}
 					helper="Shown on the home page."
-				/>
-				<TextField
-					label="Short name"
-					name="shortName"
-					bind:value={values.shortName}
-					error={errors.shortName}
-					helper="Used in the logo."
-				/>
-				<TextField
-					label="Public email"
-					name="publicEmail"
-					type="email"
-					bind:value={values.publicEmail}
-					error={errors.publicEmail}
-					helper="Used by Send email and Get in touch."
 				/>
 				<div class="wide">
 					<TextField

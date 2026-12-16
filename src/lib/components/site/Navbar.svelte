@@ -6,12 +6,15 @@
 	import { navLinks } from './nav.ts';
 	import type { Settings, SocialLink } from '#lib/types.ts';
 
-	let { settings, socialLinks }: { settings: Settings; socialLinks: (SocialLink & { iconSvg: string | null })[] } =
-		$props();
+	let {
+		settings,
+		socialLinks,
+		email
+	}: { settings: Settings; socialLinks: (SocialLink & { iconSvg: string | null })[]; email: string } = $props();
 
 	let menuOpen = $state(false);
 	let scrolled = $state(false);
-	const links = $derived(settings.theme.showMenuLinks ? navLinks(settings.sections) : []);
+	const links = $derived(settings.theme.showMenuLinks ? navLinks({ ...settings.sections, contact: settings.sections.contact && !!email }) : []);
 	const hasMenu = $derived(links.length > 0 || (settings.sections.findMe && socialLinks.length > 0));
 </script>
 
@@ -19,7 +22,7 @@
 
 <header class="nav" class:scrolled>
 	<a href="/" class="brand" aria-label="{settings.profile.fullName}, home">
-		<Logo text={settings.profile.shortName} />
+		<Logo text={settings.site.logoText} />
 	</a>
 
 	<div class="right">

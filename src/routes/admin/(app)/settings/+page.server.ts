@@ -23,6 +23,7 @@ export const actions = {
 		const site: SiteSettings = {
 			title: get('title'),
 			description: get('description'),
+			logoText: get('logoText'),
 			copyrightName: get('copyrightName'),
 			footerNote: get('footerNote')
 		};
@@ -48,6 +49,8 @@ export const actions = {
 		if (!site.title) errors.title = 'Add a site title.';
 		else if (site.title.length > 70) errors.title = 'Keep it to 70 characters or fewer.';
 		if (site.description.length > 160) errors.description = 'Keep it to 160 characters or fewer.';
+		if (!site.logoText) errors.logoText = 'Add the text for your logo.';
+		else if (site.logoText.length > 6) errors.logoText = 'Keep it to 6 characters or fewer.';
 		if (!site.copyrightName) errors.copyrightName = 'Add the name for the footer.';
 		if (site.footerNote.length > 80) errors.footerNote = 'Keep it to 80 characters or fewer.';
 		if (!EMAIL.test(email)) errors.email = 'Enter a valid email address.';

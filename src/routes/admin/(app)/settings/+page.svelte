@@ -106,30 +106,36 @@
 
 	<div class="layout">
 		<div class="col">
-			<Card title="Site" description="Shown in search results, browser tabs and the footer.">
+			<Card title="Site" description="Shown in the browser tab and in search results.">
 				<div class="fields">
 					<TextField label="Site title" name="title" bind:value={values.site.title} error={errors.title} />
 					<TextField
-						label="Description"
+						label="Site description"
 						name="description"
 						multiline
 						limit={160}
 						bind:value={values.site.description}
 						error={errors.description}
-						helper="Used by search engines and link previews."
 					/>
-					<TextField
-						label="Copyright name"
-						name="copyrightName"
-						bind:value={values.site.copyrightName}
-						error={errors.copyrightName}
-					/>
+				</div>
+			</Card>
+
+			<Card title="Header and footer" description="Shown on every page of your site.">
+				<div class="fields">
+					<div class="pair">
+						<TextField label="Logo text" name="logoText" bind:value={values.site.logoText} error={errors.logoText} />
+						<TextField
+							label="Copyright name"
+							name="copyrightName"
+							bind:value={values.site.copyrightName}
+							error={errors.copyrightName}
+						/>
+					</div>
 					<TextField
 						label="Footer note"
 						name="footerNote"
 						bind:value={values.site.footerNote}
 						error={errors.footerNote}
-						helper="Optional. Shown next to the copyright."
 					/>
 				</div>
 			</Card>
@@ -417,8 +423,18 @@
 		flex-direction: column;
 		gap: 16px;
 	}
+	.pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
 	@media (max-width: 960px) {
 		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 560px) {
+		.pair {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

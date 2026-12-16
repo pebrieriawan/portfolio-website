@@ -84,7 +84,7 @@ async function migrateAndSeed(db: Client) {
 	await db.batch(schema, 'write');
 
 	const { rows } = await db.execute('SELECT COUNT(*) AS n FROM settings');
-	if (Number(rows[0].n) > 0) return;
+	if (Number(rows[0].n) > 0) return moveProfileFields(db);
 
 	// First start: fill the site with the content from the design.
 	const t = now();
@@ -109,6 +109,40 @@ async function migrateAndSeed(db: Client) {
 		})
 	);
 	stmts.push({ sql: "INSERT OR IGNORE INTO stats (key, value) VALUES ('visitors', 0), ('cv_downloads', 0)", args: [] });
+	await db.batch(stmts, 'write');
+}
+
+/**
+ * Older versions kept the logo text (shortName) and the public email in the
+ * profile. The logo text now lives in the site settings, and the email comes
+ * from the Email entry in social links.
+ */
+async function moveProfileFields(db: Client) {
+	const { rows } = await db.execute("SELECT key, value FROM settings WHERE key IN ('profile', 'site')");
+	const stored = Object.fromEntries(rows.map((r) => [String(r.key), JSON.parse(String(r.value))]));
+	const profile = stored.profile ?? {};
+	if (!('shortName' in profile) && !('publicEmail' in profile)) return;
+
+	const stmts: { sql: string; args: InValue[] }[] = [];
+	const site = stored.site ?? defaultSettings.site;
+	if (!site.logoText) {
+		site.logoText = String(profile.shortName || defaultSettings.site.logoText);
+		stmts.push({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(site)] });
+	}
+	const email = String(profile.publicEmail ?? '').trim();
+	if (email) {
+		const links = await db.execute("SELECT COUNT(*) AS n FROM social_links WHERE url LIKE 'mailto:%'");
+		if (Number(links.rows[0].n) === 0) {
+			stmts.push({
+				sql: `INSERT INTO social_links (platform, label, url, icon, visible, position)
+				      VALUES ('email', 'Email', ?, 'logos:google-gmail', 1, (SELECT COALESCE(MAX(position), -1) + 1 FROM social_links))`,
+				args: [`mailto:${email}`]
+			});
+		}
+	}
+	delete profile.shortName;
+	delete profile.publicEmail;
+	stmts.push({ sql: "UPDATE settings SET value = ? WHERE key = 'profile'", args: [JSON.stringify(profile)] });
 	await db.batch(stmts, 'write');
 }
 

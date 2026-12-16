@@ -6,19 +6,24 @@
 	import { toast } from '#lib/toast.svelte.ts';
 	import type { Profile } from '#lib/types.ts';
 
-	let { profile, hasCv }: { profile: Profile; hasCv: boolean } = $props();
+	let {
+		profile,
+		initials,
+		email,
+		hasCv
+	}: { profile: Profile; initials: string; email: string; hasCv: boolean } = $props();
 </script>
 
 <section class="hero">
-	<Avatar photoFileId={profile.photoFileId} initials={profile.shortName} alt={profile.fullName} />
+	<Avatar photoFileId={profile.photoFileId} {initials} alt={profile.fullName} />
 	<h1 class="t-display">
 		{profile.greeting}
 		<span class="name">{profile.fullName}</span>!
 	</h1>
 	<p class="intro t-body">{profile.intro}</p>
 	<div class="actions">
-		{#if profile.publicEmail}
-			<Button variant="primary" href="mailto:{profile.publicEmail}">
+		{#if email}
+			<Button variant="primary" href="mailto:{email}">
 				<Mail size={16} /> Send email
 			</Button>
 		{/if}

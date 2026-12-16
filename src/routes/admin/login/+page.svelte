@@ -29,7 +29,7 @@
 			};
 		}}
 	>
-		<Logo text={data.shortName} size={20} />
+		<Logo text={data.logoText} size={20} />
 		<div class="head">
 			<h1 class="t-h2">Sign in to admin</h1>
 			<p class="t-small secondary">Manage everything on your portfolio site.</p>

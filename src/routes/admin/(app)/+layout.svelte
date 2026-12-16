@@ -39,7 +39,7 @@
 
 <div class="shell">
 	<div class="side desktop">
-		<Sidebar profile={data.profile} onsignout={() => (confirmSignOut = true)} />
+		<Sidebar profile={data.profile} logoText={data.logoText} onsignout={() => (confirmSignOut = true)} />
 	</div>
 
 	{#if drawer}
@@ -47,6 +47,7 @@
 		<div class="side drawer" transition:fly={{ x: -240, duration: 220 }}>
 			<Sidebar
 				profile={data.profile}
+				logoText={data.logoText}
 				onnavigate={() => (drawer = false)}
 				onsignout={() => {
 					drawer = false;

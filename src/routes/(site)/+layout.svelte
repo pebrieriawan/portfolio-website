@@ -6,7 +6,7 @@
 	let { data, children } = $props();
 </script>
 
-<Navbar settings={data.settings} socialLinks={data.socialLinks} />
+<Navbar settings={data.settings} socialLinks={data.socialLinks} email={data.email} />
 
 <main class="page">
 	{@render children()}

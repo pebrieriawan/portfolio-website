@@ -11,7 +11,12 @@
 	import Avatar from '#lib/components/site/Avatar.svelte';
 	import type { Profile } from '#lib/types.ts';
 
-	let { profile, onsignout, onnavigate }: { profile: Profile; onsignout: () => void; onnavigate?: () => void } = $props();
+	let {
+		profile,
+		logoText,
+		onsignout,
+		onnavigate
+	}: { profile: Profile; logoText: string; onsignout: () => void; onnavigate?: () => void } = $props();
 
 	const sections = [
 		{
@@ -37,7 +42,7 @@
 </script>
 
 <aside class="sidebar">
-	<div class="brand"><Logo text={profile.shortName} size={20} /></div>
+	<div class="brand"><Logo text={logoText} size={20} /></div>
 	<div class="divider"></div>
 
 	<nav class="nav" aria-label="Admin">
@@ -65,7 +70,7 @@
 	<div class="spacer"></div>
 	<div class="divider"></div>
 	<div class="account">
-		<Avatar photoFileId={profile.photoFileId} initials={profile.shortName} size={32} />
+		<Avatar photoFileId={profile.photoFileId} initials={logoText} size={32} />
 		<div class="who">
 			<span class="name">{profile.fullName}</span>
 			<span class="role">Administrator</span>

@@ -88,6 +88,7 @@
 	{/snippet}
 </PageHeader>
 
+<div class="table-wrap">
 <Card flush>
 	<div class="thead">
 		<span></span>
@@ -156,6 +157,8 @@
 		{/each}
 	</ul>
 </Card>
+<p class="t-caption muted">The Email link is also used by the Send email button and the Get in touch section.</p>
+</div>
 
 {#if adding}
 	<AddLinkModal platforms={data.platforms} onadd={add} onclose={() => (adding = false)} />
@@ -181,6 +184,11 @@
 {/if}
 
 <style>
+	.table-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
 	.thead,
 	.row {
 		display: grid;

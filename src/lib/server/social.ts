@@ -45,3 +45,9 @@ export async function reorderSocialLinks(ids: number[]) {
 		'write'
 	);
 }
+
+/** The address from the first Email (mailto:) entry, used by Send email and Get in touch. */
+export function emailFromLinks(links: Pick<SocialLink, 'url'>[]): string {
+	const link = links.find((l) => /^mailto:/i.test(l.url));
+	return link ? decodeURIComponent(link.url.replace(/^mailto:/i, '').split('?')[0]) : '';
+}

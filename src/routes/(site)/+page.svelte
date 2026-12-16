@@ -15,7 +15,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'Person',
 			name: s.profile.fullName,
-			email: s.profile.publicEmail ? `mailto:${s.profile.publicEmail}` : undefined,
+			email: data.email ? `mailto:${data.email}` : undefined,
 			url,
 			sameAs: data.socialLinks.filter((l) => /^https?:/.test(l.url)).map((l) => l.url)
 		}).replace(/</g, '\\u003c')
@@ -39,7 +39,7 @@
 	{@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<Hero profile={s.profile} hasCv={!!s.profile.cvFileId} />
+<Hero profile={s.profile} initials={s.site.logoText} email={data.email} hasCv={!!s.profile.cvFileId} />
 
 {#if s.sections.techStack && data.badges.length}
 	<TechStack badges={data.badges} />
@@ -53,6 +53,6 @@
 	<FindMe links={data.socialLinks} />
 {/if}
 
-{#if s.sections.contact && s.profile.publicEmail}
-	<Contact email={s.profile.publicEmail} />
+{#if s.sections.contact && data.email}
+	<Contact email={data.email} />
 {/if}

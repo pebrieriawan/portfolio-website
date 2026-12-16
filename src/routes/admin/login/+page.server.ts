@@ -12,8 +12,8 @@ import { clientIp } from '#lib/server/http.ts';
 
 export async function load({ locals }) {
 	if (locals.admin) redirect(303, '/admin');
-	const { profile } = await getSettings();
-	return { shortName: profile.shortName, ready: (await getAdmin()) !== null };
+	const { site } = await getSettings();
+	return { logoText: site.logoText, ready: (await getAdmin()) !== null };
 }
 
 export const actions = {

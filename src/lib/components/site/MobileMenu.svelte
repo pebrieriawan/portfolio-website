@@ -40,7 +40,7 @@
 
 <div class="overlay" role="dialog" aria-modal="true" aria-label="Menu" transition:fade={{ duration: 160 }}>
 	<div class="top">
-		<a href="/" onclick={onclose} aria-label="Home"><Logo text={settings.profile.shortName} /></a>
+		<a href="/" onclick={onclose} aria-label="Home"><Logo text={settings.site.logoText} /></a>
 		<div class="actions">
 			{#if settings.theme.showThemeSwitch}<ThemeToggle />{/if}
 			<button bind:this={closeBtn} class="close" type="button" aria-label="Close menu" onclick={onclose}>

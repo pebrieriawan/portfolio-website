@@ -3,9 +3,7 @@ export type Accent = 'amber' | 'orange' | 'rose' | 'fuchsia' | 'violet' | 'blue'
 
 export interface Profile {
 	fullName: string;
-	shortName: string;
 	greeting: string;
-	publicEmail: string;
 	intro: string;
 	photoFileId: string | null;
 	cvFileId: string | null;
@@ -14,6 +12,8 @@ export interface Profile {
 export interface SiteSettings {
 	title: string;
 	description: string;
+	/** Text next to the > in the logo, also the avatar initials. */
+	logoText: string;
 	copyrightName: string;
 	footerNote: string;
 }
