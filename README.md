@@ -1,57 +1,122 @@
 # Pebri Eriawan Portfolio
 
-Personal portfolio website with its own admin panel, built with SvelteKit and TypeScript from the Figma design.
+My personal portfolio website, with its own admin panel to edit everything on it. Built with **SvelteKit** and **TypeScript**, it renders on the server and sends about 130 KB to load the home page, fonts included. One Node server and one database, uploads included, with no CMS and no third-party services.
 
-- **Website:** hero, tech stack, projects, find me on, contact. Light and dark mode, five accent colors, desktop and mobile.
-- **Admin (`/admin`):** overview with stats, profile (photo crop, CV upload), projects (drag to reorder, import from GitHub), tech stack (search 2,000+ logos), social links and settings.
+<p align="center">
+  <a href="https://svelte.dev/docs/kit"><img src="https://img.shields.io/badge/built%20with-SvelteKit-FF3E00?logo=svelte&logoColor=white" alt="Built with SvelteKit"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white" alt="Language: TypeScript"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/runs%20on-Node.js%2022-5FA04E?logo=nodedotjs&logoColor=white" alt="Runs on Node.js 22"></a>
+  <a href="https://turso.tech"><img src="https://img.shields.io/badge/database-libSQL-4FF8D2?logo=turso&logoColor=black" alt="Database: libSQL"></a>
+  <img src="https://img.shields.io/badge/theme-light%20%2B%20dark-18181B" alt="Theme: light and dark">
+</p>
 
-## Tech stack
+<p align="center">
+  <br>
+  <a href="#run-it-locally"><img src="https://img.shields.io/badge/Run%20it-locally-2F6FD0?style=for-the-badge" alt="Run it locally"></a>
+  <a href="#deploy"><img src="https://img.shields.io/badge/Deploy-guide-18181B?style=for-the-badge" alt="Deploy guide"></a>
+</p>
 
-| Part | Choice | Why |
-| --- | --- | --- |
-| Framework | SvelteKit 3 + Svelte 5 (runes) + TypeScript | Small bundles, built-in transitions and `animate:flip` |
-| Server | `@sveltejs/adapter-node` | Runs on any Node host or VPS |
-| Database | libSQL (`@libsql/client`) | A local SQLite file in development, [Turso](https://turso.tech) in production, same code |
-| Uploads | Stored in the database (`files` table) | No separate storage service to set up |
-| Icons | Iconify sets `logos` and `flat-color-icons`, rendered on the server | No icon requests from the browser |
-| UI icons | Lucide | Same icons as the Figma design |
-| Font | Geist Mono (Fontsource) | Self-hosted, no Google Fonts call |
-| Auth | One admin, scrypt password hash, httpOnly session cookie | No third-party auth service |
+## At a glance
 
-## Requirements
+- **Light.** About 130 KB over the wire for the home page: 35 KB of HTML, 58 KB of JavaScript, 7 KB of CSS and 30 KB of fonts, all compressed. Icons are drawn on the server, so they cost no extra requests.
+- **Yours to edit.** Profile, projects, tech stack, social links, theme and sections all change from `/admin`, with no redeploy.
+- **Light and dark.** Visitors get Light, Dark or Match device, and can switch with one button.
+- **Simple to host.** One Node server and one database file, or a free Turso database.
 
-- Node.js 22 or newer
-- npm
+## Features
 
-## Install and run
+<table>
+  <tr>
+    <td width="1000" valign="top">
+      <h3>Home page</h3>
+      <p><b>Everything on one page.</b></p>
+      <p>Hero with photo, greeting and a Download CV button, then Tech stack, Projects, Find me on and Contact. Each project card goes straight to its GitHub repository.</p>
+    </td>
+    <td width="1000" valign="top">
+      <h3>Light, dark and accents</h3>
+      <p><b>Your colors, their choice.</b></p>
+      <p>Pick the default mode and one of five accent colors (amber, blue, green, rose, violet) in Settings. Visitors can switch between light and dark, and the choice is remembered.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="1000" valign="top">
+      <h3>Projects</h3>
+      <p><b>Reorder with a drag.</b></p>
+      <p>Add, edit, hide or delete projects, and drag them into the order you want. Pick an icon from 300+ color icons, or upload your own SVG, PNG, JPG or WebP.</p>
+    </td>
+    <td width="1000" valign="top">
+      <h3>Import from GitHub</h3>
+      <p><b>Your repos, one click away.</b></p>
+      <p>Lists your public repositories through the GitHub REST API, without forks, archived or empty repos. Pick a few and review each one before it's added. Repos you already imported are marked.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="1000" valign="top">
+      <h3>Tech stack</h3>
+      <p><b>Search, don't draw.</b></p>
+      <p>Search 2,000+ brand logos by name and add them as badges. All-black logos follow the text color, so they stay readable in dark mode.</p>
+    </td>
+    <td width="1000" valign="top">
+      <h3>Social links</h3>
+      <p><b>Type the link, get the button.</b></p>
+      <p>Pick a platform from the list or add a custom link. The link is checked as you type, and edits, logo changes and the Show switch save on their own.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="1000" valign="top">
+      <h3>Profile and CV</h3>
+      <p><b>Crop the photo right there.</b></p>
+      <p>Upload a photo, then crop and zoom it in the admin. Upload your CV as a PDF, and the Download CV button shows once there's one.</p>
+    </td>
+    <td width="1000" valign="top">
+      <h3>Overview and settings</h3>
+      <p><b>Know what's happening.</b></p>
+      <p>Visitors, CV downloads and counts at a glance, plus recent projects. Settings has the site title and footer, sign-in email, password, theme and which sections show.</p>
+    </td>
+  </tr>
+</table>
 
-```bash
-git clone https://github.com/pebrieriawan/portfolio-website.git
-cd portfolio-website
-npm install
-cp .env.example .env    # then set ADMIN_EMAIL and ADMIN_PASSWORD
-npm run dev
-```
+## Design highlights
 
-- Website: http://localhost:5173
-- Admin: http://localhost:5173/admin, sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+- **Calm motion.** Svelte's own transitions, and `animate:flip` for lists, short and eased. *Reduce motion* in the system settings turns them off.
+- **Same tokens as Figma.** Colors, type, spacing and shadows come from the Figma design system, with a light and a dark value for each.
+- **One font, self-hosted.** Geist Mono from Fontsource, and the browser only downloads the subsets a page uses.
+- **Server rendered.** Pages arrive as finished HTML, so the site reads fine before any JavaScript loads.
+- **Keyboard friendly.** Drag lists also move with the arrow keys, and modals keep focus and close with Escape.
+- **Ready for search.** Title, description, Open Graph, JSON-LD, `sitemap.xml` and `robots.txt` are built from your settings.
 
-On first start the app creates the tables and fills them with starter content: the profile, six projects, twelve tech stack badges and three social links. Edit all of it in the admin.
+## Security and privacy
 
-> The starter project links point to `github.com/pebrieriawan/<name>`. Some of those repositories may not exist yet, so check each link in Admin > Projects.
+- **One admin, no third party.** Passwords are hashed with scrypt. The session is an httpOnly cookie, and only its hash is stored.
+- **Slows down guessing.** Five wrong passwords from one address in 15 minutes lock that address out for a while.
+- **Admin stays private.** Every admin page and API needs a session. Admin pages are never indexed or cached, and no page can be shown inside another site.
+- **Visitor counts without tracking.** A visitor is counted once per day from a hash of the IP and browser, kept for that day only. No cookies, no analytics service. Bots and your own visits aren't counted.
+- **Safe uploads.** File types and sizes are checked on the server, PDFs by their content, and uploaded SVGs are served in a sandbox.
+- **No secrets in the repo.** Settings come from environment variables; see [`.env.example`](.env.example).
 
-### Scripts
+## Run it locally
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server with hot reload |
-| `npm run check` | Type-check Svelte and TypeScript |
-| `npm run build` | Production build into `build/` |
-| `npm run preview` | Preview the production build |
+1. Install Node.js 22 or newer, then:
+   ```bash
+   git clone https://github.com/pebrieriawan/portfolio-website.git
+   cd portfolio-website
+   npm install
+   cp .env.example .env
+   ```
+2. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+3. Start it with `npm run dev`. The website is at http://localhost:5173 and the admin at http://localhost:5173/admin.
+
+On first start the app creates its tables and fills them with starter content: the profile, six projects, twelve tech stack badges and three social links. The starter project links point to `github.com/pebrieriawan/<name>`, so check each one in **Admin > Projects**.
+
+Useful commands:
+
+- `npm run check` type-checks Svelte and TypeScript.
+- `npm run build` makes the production build in `build/`, and `node build` runs it.
+- `npm run preview` previews the production build.
 
 ## Configuration
 
-All settings are environment variables. See [`.env.example`](.env.example).
+Everything is set with environment variables. See [`.env.example`](.env.example).
 
 | Variable | Required | Default | Notes |
 | --- | --- | --- | --- |
@@ -60,14 +125,12 @@ All settings are environment variables. See [`.env.example`](.env.example).
 | `ADMIN_EMAIL` | First start | | Creates the admin account |
 | `ADMIN_PASSWORD` | First start | | Creates the admin account |
 | `GITHUB_USERNAME` | No | GitHub social link | Whose public repos to import |
-| `GITHUB_TOKEN` | No | | Raises the GitHub API limit |
-| `ORIGIN` | Production | | Public URL, e.g. `https://pebri.dev` |
+| `GITHUB_TOKEN` | No | | Raises the GitHub API limit from 60 to 5,000 an hour |
+| `ORIGIN` | Production | | Public URL, e.g. `https://your-domain.com` |
 | `BODY_SIZE_LIMIT` | Production | `512K` | Set to `10M` so CV uploads fit |
 | `PORT` | No | `3000` | Port for `node build` |
 
 `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only read when no admin exists yet. After that, change them in **Admin > Settings > Account**. Changing the password signs out every other device.
-
-Never commit `.env` or `*.db` files. Both are in `.gitignore`.
 
 ## Project structure
 
@@ -83,7 +146,7 @@ src/
 │   │   └── icons/           # Brand icons Lucide doesn't have
 │   ├── server/              # Server only: db, seed, auth, settings, projects, badges,
 │   │                        # social, files, uploads, icons, stats, github
-│   ├── styles/app.css       # Design tokens (colors, type, shadows) for light and dark
+│   ├── styles/app.css       # Design tokens for light and dark
 │   ├── types.ts             # Shared types
 │   ├── sortable.svelte.ts   # Drag and keyboard reordering
 │   ├── platforms.ts         # Social platforms and link checks
@@ -96,19 +159,12 @@ src/
     └── admin/
         ├── login/  logout/
         ├── (app)/           # Overview, profile, projects, tech-stack, social-links, settings
-        └── api/             # JSON endpoints used by the admin (reorder, delete, icons, GitHub)
+        └── api/             # JSON endpoints for the admin (reorder, delete, icons, GitHub)
 ```
-
-## How things work
-
-- **Theme.** Visitors get the default mode from Settings (Light, Dark or Match device). The theme button saves their choice in a cookie. The admin has its own theme cookie.
-- **Stats.** The overview counts visitors once per day (hashed IP and browser, no cookies) and CV downloads. Bots and your own admin visits are not counted.
-- **GitHub import.** Admin > Projects > Import from GitHub lists your public repositories through the GitHub REST API (no forks, archived or empty repos). Pick some and review each one before it's added. Already imported repos are marked.
-- **Security.** Admin pages and APIs need a session. Five wrong passwords from one address in 15 minutes are blocked. Admin pages aren't indexed or framed, and uploaded SVGs are served in a sandbox.
 
 ## Deploy
 
-The app is a plain Node server. Any host that runs Node 22 works (Railway, Render, Fly.io, a VPS).
+The app is a plain Node server, so any host that runs Node 22 works: Railway, Render, Fly.io or a VPS.
 
 1. Create a database. For Turso:
    ```bash
@@ -116,7 +172,7 @@ The app is a plain Node server. Any host that runs Node 22 works (Railway, Rende
    turso db show portfolio --url        # DATABASE_URL
    turso db tokens create portfolio     # DATABASE_AUTH_TOKEN
    ```
-   On a VPS with a disk you can keep `DATABASE_URL=file:/var/data/portfolio.db` instead.
+   On a host with a disk you can keep `DATABASE_URL=file:/var/data/portfolio.db` instead.
 2. Set the environment variables from the table above on the host.
 3. Build and start:
    ```bash
@@ -124,14 +180,14 @@ The app is a plain Node server. Any host that runs Node 22 works (Railway, Rende
    npm run build
    node build
    ```
-4. Open `https://your-domain/admin`, sign in and change the password in Settings.
+4. Open `https://your-domain.com/admin`, sign in and change the password in Settings.
 
-Serverless hosts that don't keep a disk (Vercel, Netlify) need Turso and a different adapter.
-
-## Design
-
-The design lives in Figma (website desktop and mobile, admin, light and dark, design system). The Figma image assets couldn't be downloaded, so the logos and project icons come from the same open-source icon sets (Iconify `logos` and `flat-color-icons`).
+Hosts without a disk (Vercel, Netlify) need Turso and a different SvelteKit adapter.
 
 ## License
 
 Personal project. All rights reserved.
+
+---
+
+<p align="center"><sub>Made in Bali, Indonesia.<br>Logos from Iconify (<code>logos</code>, <code>flat-color-icons</code>) and icons from Lucide, under their own licenses.</sub></p>
