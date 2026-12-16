@@ -107,7 +107,7 @@
 	}
 }
 
-/* Accent colors picked in Settings (website only). */
+/* Accent colors picked in Settings (website and admin). */
 :root[data-accent='blue'] {
 	--accent: #3b82f6;
 	--accent-subtle: #dbeafe;

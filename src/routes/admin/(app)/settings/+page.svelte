@@ -69,6 +69,9 @@
 			if (result.type === 'success') {
 				errors = {};
 				saved = JSON.parse(JSON.stringify(values));
+				// Show the new accent in the admin straight away.
+				if (values.theme.accent === 'amber') delete document.documentElement.dataset.accent;
+				else document.documentElement.dataset.accent = values.theme.accent;
 				toast('Settings saved. Your site is updated.');
 				await update({ reset: false, invalidateAll: true });
 			} else if (result.type === 'failure') {

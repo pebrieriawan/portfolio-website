@@ -23,7 +23,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const saved = event.cookies.get(isAdmin ? 'admin_theme' : 'theme');
 	const mode = saved === 'light' || saved === 'dark' ? saved : settings.theme.defaultMode;
 	let attrs = mode === 'light' || mode === 'dark' ? `data-theme="${mode}"` : '';
-	if (!isAdmin && settings.theme.accent !== 'amber') attrs += ` data-accent="${settings.theme.accent}"`;
+	// The accent color applies to the website and the admin alike.
+	if (settings.theme.accent !== 'amber') attrs += ` data-accent="${settings.theme.accent}"`;
 
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%theme.attrs%', attrs)
