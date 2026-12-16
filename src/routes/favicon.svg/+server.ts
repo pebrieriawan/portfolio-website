@@ -1,0 +1,23 @@
+import { getSettings } from '#lib/server/settings.ts';
+import type { Accent } from '#lib/types.ts';
+
+/** The ">" from the logo as the tab icon, in the accent color from Settings. Same colors as app.css. */
+const COLORS: Record<Accent, [light: string, dark: string]> = {
+	amber: ['#f59e0b', '#fbbf24'],
+	blue: ['#3b82f6', '#60a5fa'],
+	green: ['#22c55e', '#4ade80'],
+	rose: ['#f43f5e', '#fb7185'],
+	violet: ['#8b5cf6', '#a78bfa']
+};
+
+export async function GET() {
+	const { theme } = await getSettings();
+	const [light, dark] = COLORS[theme.accent] ?? COLORS.amber;
+	const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<style>path{stroke:${light}}@media (prefers-color-scheme:dark){path{stroke:${dark}}}</style>
+<path d="M11 5.5 21.5 16 11 26.5" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+	return new Response(body, {
+		headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=300' }
+	});
+}
