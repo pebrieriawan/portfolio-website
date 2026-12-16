@@ -142,7 +142,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Settings
 
-**Your site, your colors.** Site title, description and footer, sign-in email and password, the default theme, one of five accent colors, and which sections show on the home page.
+**Your site, your colors.** Site title, description and footer, sign-in email and password, the default theme, one of eight accent colors, and which sections show on the home page.
 
 <table align="center">
   <tr>

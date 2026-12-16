@@ -39,10 +39,13 @@
 	];
 	const accents: { id: Accent; label: string; color: string }[] = [
 		{ id: 'amber', label: 'Amber', color: '#f59e0b' },
-		{ id: 'blue', label: 'Blue', color: '#3b82f6' },
-		{ id: 'green', label: 'Green', color: '#22c55e' },
+		{ id: 'orange', label: 'Orange', color: '#f97316' },
 		{ id: 'rose', label: 'Rose', color: '#f43f5e' },
-		{ id: 'violet', label: 'Violet', color: '#8b5cf6' }
+		{ id: 'fuchsia', label: 'Fuchsia', color: '#d946ef' },
+		{ id: 'violet', label: 'Violet', color: '#8b5cf6' },
+		{ id: 'blue', label: 'Blue', color: '#3b82f6' },
+		{ id: 'teal', label: 'Teal', color: '#14b8a6' },
+		{ id: 'green', label: 'Green', color: '#22c55e' }
 	];
 
 	// Change password
@@ -346,6 +349,7 @@
 	}
 	.swatches {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 10px;
 	}
 	.swatch {

@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type Accent = 'amber' | 'blue' | 'green' | 'rose' | 'violet';
+export type Accent = 'amber' | 'orange' | 'rose' | 'fuchsia' | 'violet' | 'blue' | 'teal' | 'green';
 
 export interface Profile {
 	fullName: string;

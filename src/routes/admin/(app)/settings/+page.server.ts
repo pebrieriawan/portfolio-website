@@ -5,7 +5,7 @@ import type { Accent, SectionSettings, SiteSettings, ThemeMode, ThemeSettings } 
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODES: ThemeMode[] = ['light', 'dark', 'system'];
-const ACCENTS: Accent[] = ['amber', 'blue', 'green', 'rose', 'violet'];
+const ACCENTS: Accent[] = ['amber', 'orange', 'rose', 'fuchsia', 'violet', 'blue', 'teal', 'green'];
 
 export async function load() {
 	const { site, theme, sections } = await getSettings();

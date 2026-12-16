@@ -7,7 +7,10 @@ const COLORS: Record<Accent, [light: string, dark: string]> = {
 	blue: ['#3b82f6', '#60a5fa'],
 	green: ['#22c55e', '#4ade80'],
 	rose: ['#f43f5e', '#fb7185'],
-	violet: ['#8b5cf6', '#a78bfa']
+	violet: ['#8b5cf6', '#a78bfa'],
+	orange: ['#f97316', '#fb923c'],
+	fuchsia: ['#d946ef', '#e879f9'],
+	teal: ['#14b8a6', '#2dd4bf']
 };
 
 export async function GET() {
