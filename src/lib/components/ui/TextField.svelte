@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value'> {
 		label: string;
@@ -21,8 +23,13 @@
 		limit,
 		rows = 4,
 		id,
+		type,
 		...rest
 	}: Props = $props();
+
+	// Password fields get a button to show what was typed.
+	let reveal = $state(false);
+	const isPassword = $derived(type === 'password');
 
 	const uid = $props.id();
 	const fieldId = $derived(id ?? `f-${uid}`);
@@ -46,13 +53,29 @@
 			disabled={rest.disabled}
 		></textarea>
 	{:else}
-		<input
-			id={fieldId}
-			bind:value
-			aria-invalid={invalid}
-			aria-describedby={message ? `${fieldId}-msg` : undefined}
-			{...rest}
-		/>
+		<div class="control" class:has-toggle={isPassword}>
+			<input
+				id={fieldId}
+				bind:value
+				type={isPassword && reveal ? 'text' : type}
+				aria-invalid={invalid}
+				aria-describedby={message ? `${fieldId}-msg` : undefined}
+				{...rest}
+			/>
+			{#if isPassword}
+				<button
+					type="button"
+					class="reveal"
+					aria-label={reveal ? 'Hide password' : 'Show password'}
+					aria-pressed={reveal}
+					aria-controls={fieldId}
+					disabled={rest.disabled}
+					onclick={() => (reveal = !reveal)}
+				>
+					{#if reveal}<EyeOff size={16} />{:else}<Eye size={16} />{/if}
+				</button>
+			{/if}
+		</div>
 	{/if}
 	{#if message || limit !== undefined}
 		<div class="foot">
@@ -91,6 +114,38 @@
 		transition:
 			border-color 0.15s ease,
 			box-shadow 0.15s ease;
+	}
+	.control {
+		position: relative;
+	}
+	.has-toggle input {
+		padding-right: 40px;
+	}
+	.reveal {
+		position: absolute;
+		top: 4px;
+		right: 4px;
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 6px;
+		color: var(--text-muted);
+		transition:
+			color 0.15s ease,
+			background-color 0.15s ease;
+	}
+	.reveal:hover:not(:disabled) {
+		color: var(--text-primary);
+		background: var(--bg-subtle);
+	}
+	.reveal:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+	/* Hide the browser's own reveal button (Edge), so there is only one. */
+	input::-ms-reveal {
+		display: none;
 	}
 	textarea {
 		height: 104px;
