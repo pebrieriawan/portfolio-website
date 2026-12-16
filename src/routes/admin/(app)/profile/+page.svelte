@@ -187,6 +187,7 @@
 
 		<Card title="Basic info" description="Your name and the text people see first.">
 			<div class="fields">
+				<TextField label="Greeting" name="greeting" bind:value={values.greeting} helper="Shown before your name." />
 				<TextField
 					label="Full name"
 					name="fullName"
@@ -201,7 +202,6 @@
 					error={errors.shortName}
 					helper="Used in the logo."
 				/>
-				<TextField label="Greeting" name="greeting" bind:value={values.greeting} helper="Shown before your name." />
 				<TextField
 					label="Public email"
 					name="publicEmail"
