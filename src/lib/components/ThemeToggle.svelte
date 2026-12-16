@@ -11,10 +11,15 @@
 		theme = currentTheme();
 	});
 
+	function switchTheme(event: MouseEvent) {
+		const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		theme = toggleTheme(cookie, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+	}
+
 	const label = $derived(theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
 </script>
 
-<button class="toggle" type="button" aria-label={label} title={label} onclick={() => (theme = toggleTheme(cookie))}>
+<button class="toggle" type="button" aria-label={label} title={label} onclick={switchTheme}>
 	<!-- moon in light mode, sun in dark mode; CSS picks the right one before hydration -->
 	<span class="moon"><Moon {size} /></span>
 	<span class="sun"><Sun {size} /></span>
