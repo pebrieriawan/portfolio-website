@@ -2,9 +2,9 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { untrack, type Snippet } from 'svelte';
-	import Save from '@lucide/svelte/icons/save';
-	import Upload from '@lucide/svelte/icons/upload';
-	import Shapes from '@lucide/svelte/icons/shapes';
+	import Save from '#lib/components/icons/Save.svelte';
+	import Upload from '#lib/components/icons/Upload.svelte';
+	import Search from '#lib/components/icons/Search.svelte';
 	import PageHeader from './PageHeader.svelte';
 	import IconPicker from './IconPicker.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
@@ -154,7 +154,7 @@
 				<div class="icon-actions">
 					<div class="anchor">
 						<Button size="sm" onclick={() => (picker = !picker)} aria-expanded={picker}>
-							<Shapes size={16} /> Choose icon
+							<Search size={16} /> Choose icon
 						</Button>
 						{#if picker}
 							<IconPicker

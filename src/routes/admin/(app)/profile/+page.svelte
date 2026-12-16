@@ -2,11 +2,11 @@
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
-	import Pencil from '@lucide/svelte/icons/pencil';
-	import Upload from '@lucide/svelte/icons/upload';
-	import Trash from '@lucide/svelte/icons/trash-2';
-	import FileText from '@lucide/svelte/icons/file-text';
-	import Save from '@lucide/svelte/icons/save';
+	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import Upload from '#lib/components/icons/Upload.svelte';
+	import Trash from '#lib/components/icons/Trash.svelte';
+	import FileText from '#lib/components/icons/FileText.svelte';
+	import Save from '#lib/components/icons/Save.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import PhotoCropModal from '#lib/components/admin/PhotoCropModal.svelte';
 	import Avatar from '#lib/components/site/Avatar.svelte';

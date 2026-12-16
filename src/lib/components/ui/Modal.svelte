@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { fade, scale } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import X from '@lucide/svelte/icons/x';
+	import X from '#lib/components/icons/X.svelte';
 
 	interface Props {
 		title: string;

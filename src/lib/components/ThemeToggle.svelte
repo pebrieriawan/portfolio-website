@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Moon from '@lucide/svelte/icons/moon';
-	import Sun from '@lucide/svelte/icons/sun';
+	import Moon from '#lib/components/icons/Moon.svelte';
+	import Sun from '#lib/components/icons/Sun.svelte';
 	import { onMount } from 'svelte';
 	import { currentTheme, toggleTheme } from '#lib/theme.ts';
 

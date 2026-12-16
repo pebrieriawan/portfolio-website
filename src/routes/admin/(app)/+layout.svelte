@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { fade, fly } from 'svelte/transition';
-	import LogOut from '@lucide/svelte/icons/log-out';
+	import LogOut from '#lib/components/icons/LogOut.svelte';
 	import Sidebar from '#lib/components/admin/Sidebar.svelte';
 	import Topbar from '#lib/components/admin/Topbar.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';

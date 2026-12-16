@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
-	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleCheck from '#lib/components/icons/CircleCheck.svelte';
 	import Info from '@lucide/svelte/icons/info';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import { toasts } from '#lib/toast.svelte.ts';
@@ -11,9 +11,9 @@
 	{#each toasts as t (t.id)}
 		<div class="toast" animate:flip={{ duration: 200 }} transition:fly={{ y: 12, duration: 220 }}>
 			{#if t.tone === 'error'}
-				<CircleAlert size={18} class="danger" />
+				<CircleAlert size={18} strokeWidth={2.4} class="danger" />
 			{:else if t.tone === 'info'}
-				<Info size={18} class="accent" />
+				<Info size={18} strokeWidth={2.4} class="accent" />
 			{:else}
 				<CircleCheck size={18} class="accent" />
 			{/if}

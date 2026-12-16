@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import Eye from '@lucide/svelte/icons/eye';
+	import Eye from '#lib/components/icons/Eye.svelte';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value'> {
@@ -72,7 +72,7 @@
 					disabled={rest.disabled}
 					onclick={() => (reveal = !reveal)}
 				>
-					{#if reveal}<EyeOff size={16} />{:else}<Eye size={16} />{/if}
+					{#if reveal}<EyeOff size={16} strokeWidth={2.4} />{:else}<Eye size={16} />{/if}
 				</button>
 			{/if}
 		</div>

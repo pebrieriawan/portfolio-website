@@ -2,9 +2,9 @@
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import { untrack } from 'svelte';
-	import Plus from '@lucide/svelte/icons/plus';
-	import Trash from '@lucide/svelte/icons/trash-2';
-	import GripVertical from '@lucide/svelte/icons/grip-vertical';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import Trash from '#lib/components/icons/Trash.svelte';
+	import GripVertical from '#lib/components/icons/Grip.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import AddLinkModal from '#lib/components/admin/AddLinkModal.svelte';
 	import LogoSearchModal from '#lib/components/admin/LogoSearchModal.svelte';

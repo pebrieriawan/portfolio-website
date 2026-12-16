@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import X from '@lucide/svelte/icons/x';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import X from '#lib/components/icons/X.svelte';
+	import ArrowRight from '#lib/components/icons/ArrowRight.svelte';
 	import { onMount } from 'svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';

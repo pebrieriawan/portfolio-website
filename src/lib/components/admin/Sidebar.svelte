@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
-	import User from '@lucide/svelte/icons/user';
-	import Folder from '@lucide/svelte/icons/folder';
-	import Code from '@lucide/svelte/icons/code';
-	import Link from '@lucide/svelte/icons/link';
-	import Settings from '@lucide/svelte/icons/settings';
-	import LogOut from '@lucide/svelte/icons/log-out';
+	import LayoutDashboard from '#lib/components/icons/LayoutDashboard.svelte';
+	import User from '#lib/components/icons/User.svelte';
+	import Folder from '#lib/components/icons/Folder.svelte';
+	import Code from '#lib/components/icons/Code.svelte';
+	import Link from '#lib/components/icons/Link.svelte';
+	import Settings from '#lib/components/icons/Settings.svelte';
+	import LogOut from '#lib/components/icons/LogOut.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import Avatar from '#lib/components/site/Avatar.svelte';
 	import type { Profile } from '#lib/types.ts';

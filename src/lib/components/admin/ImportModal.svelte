@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import Download from '@lucide/svelte/icons/download';
+	import RefreshCw from '#lib/components/icons/Refresh.svelte';
+	import Download from '#lib/components/icons/Download.svelte';
 	import Github from '#lib/components/icons/Github.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Button from '#lib/components/ui/Button.svelte';

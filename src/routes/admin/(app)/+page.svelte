@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Folder from '@lucide/svelte/icons/folder';
-	import Code from '@lucide/svelte/icons/code';
-	import Link from '@lucide/svelte/icons/link';
-	import Eye from '@lucide/svelte/icons/eye';
-	import Download from '@lucide/svelte/icons/download';
-	import Plus from '@lucide/svelte/icons/plus';
+	import Folder from '#lib/components/icons/Folder.svelte';
+	import Code from '#lib/components/icons/Code.svelte';
+	import Link from '#lib/components/icons/Link.svelte';
+	import Eye from '#lib/components/icons/Eye.svelte';
+	import Download from '#lib/components/icons/Download.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
 	import Github from '#lib/components/icons/Github.svelte';
-	import User from '@lucide/svelte/icons/user';
+	import User from '#lib/components/icons/User.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';

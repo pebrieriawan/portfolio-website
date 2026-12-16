@@ -1,12 +1,13 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
-	import Save from '@lucide/svelte/icons/save';
-	import KeyRound from '@lucide/svelte/icons/key-round';
-	import Sun from '@lucide/svelte/icons/sun';
-	import Moon from '@lucide/svelte/icons/moon';
+	import Save from '#lib/components/icons/Save.svelte';
+	import Lock from '#lib/components/icons/Lock.svelte';
+	import Sun from '#lib/components/icons/Sun.svelte';
+	import Moon from '#lib/components/icons/Moon.svelte';
 	import Monitor from '@lucide/svelte/icons/monitor';
-	import Check from '@lucide/svelte/icons/check';
+	import Check from '#lib/components/icons/Check.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -31,7 +32,7 @@
 	let saving = $state(false);
 	const dirty = $derived(JSON.stringify(values) !== JSON.stringify(saved));
 
-	const modes: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
+	const modes: { id: ThemeMode; label: string; icon: Component<{ size?: number; strokeWidth?: number }> }[] = [
 		{ id: 'light', label: 'Light', icon: Sun },
 		{ id: 'dark', label: 'Dark', icon: Moon },
 		{ id: 'system', label: 'Match device', icon: Monitor }
@@ -137,7 +138,7 @@
 							<span class="t-small-medium">Password</span>
 							<span class="t-caption muted">Changing it signs out your other devices.</span>
 						</div>
-						<Button onclick={openPassword}><KeyRound size={16} /> Change password</Button>
+						<Button onclick={openPassword}><Lock size={16} /> Change password</Button>
 					</div>
 				</div>
 			</Card>
@@ -157,7 +158,7 @@
 									aria-checked={values.theme.defaultMode === m.id}
 									onclick={() => (values.theme.defaultMode = m.id)}
 								>
-									<m.icon size={16} />
+									<m.icon size={16} strokeWidth={2.4} />
 									{m.label}
 								</button>
 							{/each}
@@ -179,7 +180,7 @@
 									title={a.label}
 									onclick={() => (values.theme.accent = a.id)}
 								>
-									{#if values.theme.accent === a.id}<Check size={14} strokeWidth={3} />{/if}
+									{#if values.theme.accent === a.id}<Check size={14} strokeWidth={2.5} />{/if}
 								</button>
 							{/each}
 						</div>

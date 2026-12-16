@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
-	import X from '@lucide/svelte/icons/x';
-	import Search from '@lucide/svelte/icons/search';
+	import X from '#lib/components/icons/X.svelte';
+	import Search from '#lib/components/icons/Search.svelte';
 	import Spinner from '#lib/components/ui/Spinner.svelte';
 
 	interface Result {

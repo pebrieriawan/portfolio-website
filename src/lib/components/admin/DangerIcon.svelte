@@ -1,5 +1,5 @@
 <script lang="ts">
-	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import TriangleAlert from '#lib/components/icons/AlertTriangle.svelte';
 </script>
 
 <span class="danger-icon"><TriangleAlert size={20} /></span>

@@ -138,9 +138,9 @@
 	<label class="zoom">
 		<span class="t-small-medium">Zoom</span>
 		<span class="slider">
-			<ZoomOut size={16} />
+			<ZoomOut size={16} strokeWidth={2.4} />
 			<input type="range" min="1" max="3" step="0.01" bind:value={zoom} />
-			<ZoomIn size={16} />
+			<ZoomIn size={16} strokeWidth={2.4} />
 		</span>
 	</label>
 

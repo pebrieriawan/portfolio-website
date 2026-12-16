@@ -4,10 +4,10 @@
 	import { invalidateAll, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import ImportModal from '#lib/components/admin/ImportModal.svelte';
-	import Plus from '@lucide/svelte/icons/plus';
-	import Pencil from '@lucide/svelte/icons/pencil';
-	import Trash from '@lucide/svelte/icons/trash-2';
-	import GripVertical from '@lucide/svelte/icons/grip-vertical';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import Trash from '#lib/components/icons/Trash.svelte';
+	import GripVertical from '#lib/components/icons/Grip.svelte';
 	import Github from '#lib/components/icons/Github.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import DangerIcon from '#lib/components/admin/DangerIcon.svelte';

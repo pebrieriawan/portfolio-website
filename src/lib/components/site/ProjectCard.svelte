@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import ExternalLink from '#lib/components/icons/ExternalLink.svelte';
 	import type { Project } from '#lib/types.ts';
 
 	let { project }: { project: Project & { iconSvg: string | null } } = $props();
@@ -11,11 +12,7 @@
 		<h3 class="title">{project.title}</h3>
 	</div>
 	<p class="desc">{project.description}</p>
-	<svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-		<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
-		<path d="M11 13l9 -9" />
-		<path d="M15 4h5v5" />
-	</svg>
+	<span class="arrow"><ExternalLink size={16} /></span>
 	<span class="sr-only">(opens GitHub)</span>
 </a>
 
@@ -76,6 +73,7 @@
 		-webkit-box-orient: vertical;
 	}
 	.arrow {
+		display: flex;
 		position: absolute;
 		top: 16px;
 		right: 16px;

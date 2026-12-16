@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import Menu from '@lucide/svelte/icons/menu';
+	import ExternalLink from '#lib/components/icons/ExternalLink.svelte';
+	import Menu from '#lib/components/icons/Menu.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 

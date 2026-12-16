@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import Search from '@lucide/svelte/icons/search';
-	import Check from '@lucide/svelte/icons/check';
-	import Plus from '@lucide/svelte/icons/plus';
+	import ChevronDown from '#lib/components/icons/ChevronDown.svelte';
+	import Search from '#lib/components/icons/Search.svelte';
+	import Check from '#lib/components/icons/Check.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';

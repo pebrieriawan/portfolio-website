@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Mail from '@lucide/svelte/icons/mail';
-	import FileText from '@lucide/svelte/icons/file-text';
+	import Mail from '#lib/components/icons/Mail.svelte';
+	import FileText from '#lib/components/icons/FileText.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Avatar from './Avatar.svelte';
 	import { toast } from '#lib/toast.svelte.ts';

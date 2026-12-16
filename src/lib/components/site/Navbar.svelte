@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Menu from '@lucide/svelte/icons/menu';
+	import Menu from '#lib/components/icons/Menu.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import MobileMenu from './MobileMenu.svelte';

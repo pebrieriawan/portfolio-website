@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
-	import Lock from '@lucide/svelte/icons/lock';
+	import Lock from '#lib/components/icons/Lock.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
