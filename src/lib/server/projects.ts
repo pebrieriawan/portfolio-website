@@ -68,7 +68,7 @@ export async function reorderProjects(ids: number[]) {
 }
 
 export async function importedRepoIds(): Promise<Set<number>> {
-	const { rows } = await (await db()).execute('SELECT repo_id, github_url FROM projects');
+	const { rows } = await (await db()).execute('SELECT repo_id FROM projects');
 	return new Set(rows.filter((r) => r.repo_id != null).map((r) => Number(r.repo_id)));
 }
 

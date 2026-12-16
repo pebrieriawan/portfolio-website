@@ -22,7 +22,10 @@
 		'/admin/(app)/settings': ['Account', 'Settings']
 	};
 	const crumbs = $derived(
-		(crumbsFor[page.route.id ?? ''] ?? ['Admin']).map((label) => ({
+		(page.url.searchParams.has('repos')
+			? ['Content', 'Projects', 'Review import']
+			: (crumbsFor[page.route.id ?? ''] ?? ['Admin'])
+		).map((label) => ({
 			label,
 			href: label === 'Projects' ? '/admin/projects' : undefined
 		}))

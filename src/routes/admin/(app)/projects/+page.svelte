@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { flip } from 'svelte/animate';
 	import { untrack } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidateAll, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import ImportModal from '#lib/components/admin/ImportModal.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
@@ -44,6 +46,13 @@
 		}
 	});
 
+	// Opened by the button, or by /admin/projects?import=1 (e.g. from Overview).
+	let importOpen = $state(untrack(() => page.url.searchParams.has('import')));
+	function closeImport() {
+		importOpen = false;
+		if (page.url.searchParams.has('import')) replaceState('/admin/projects', {});
+	}
+
 	let toDelete = $state<Row | null>(null);
 	let deleting = $state(false);
 	async function confirmDelete() {
@@ -61,7 +70,7 @@
 
 <PageHeader title="Projects" subtitle="Add, edit, reorder, or hide the projects on your site.">
 	{#snippet actions()}
-		<Button href="/admin/projects?import=1"><Github size={16} /> Import from GitHub</Button>
+		<Button onclick={() => (importOpen = true)}><Github size={16} /> Import from GitHub</Button>
 		<Button variant="primary" href="/admin/projects/new"><Plus size={16} /> Add project</Button>
 	{/snippet}
 </PageHeader>
@@ -121,6 +130,10 @@
 		</div>
 	</div>
 </Card>
+
+{#if importOpen}
+	<ImportModal onclose={closeImport} />
+{/if}
 
 {#if toDelete}
 	<Modal
