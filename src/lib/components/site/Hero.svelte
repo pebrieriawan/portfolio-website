@@ -1,0 +1,66 @@
+<script lang="ts">
+	import Mail from '@lucide/svelte/icons/mail';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Avatar from './Avatar.svelte';
+	import { toast } from '#lib/toast.svelte.ts';
+	import type { Profile } from '#lib/types.ts';
+
+	let { profile, hasCv }: { profile: Profile; hasCv: boolean } = $props();
+</script>
+
+<section class="hero">
+	<Avatar photoFileId={profile.photoFileId} initials={profile.shortName} alt={profile.fullName} />
+	<h1 class="t-display">
+		{profile.greeting}
+		<span class="name">{profile.fullName}</span>!
+	</h1>
+	<p class="intro t-body">{profile.intro}</p>
+	<div class="actions">
+		{#if profile.publicEmail}
+			<Button variant="primary" href="mailto:{profile.publicEmail}">
+				<Mail size={16} /> Send email
+			</Button>
+		{/if}
+		{#if hasCv}
+			<Button variant="secondary" href="/cv" download onclick={() => toast('Downloading CV', 'info')}>
+				<FileText size={16} /> Download CV
+			</Button>
+		{/if}
+	</div>
+</section>
+
+<style>
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+	h1 {
+		color: var(--text-primary);
+	}
+	.name {
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 6px;
+	}
+	.intro {
+		color: var(--text-primary);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding-top: 4px;
+	}
+	@media (max-width: 720px) {
+		.name {
+			text-decoration-thickness: 1px;
+		}
+		.intro {
+			text-wrap: balance;
+		}
+	}
+</style>
