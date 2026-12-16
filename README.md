@@ -131,7 +131,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Social links
 
-**Type the link, get the button.** Pick a platform from the list or add a custom link. The link is checked as you type, and edits, logo changes and the *Show* switch save on their own.
+**Type the link, get the button.** Pick a platform from the list or add a custom link. The link is checked as you type, and edits, logo changes and the *Show* switch save on their own. The Email link is also used by the *Send email* button and the *Get in touch* section.
 
 <table align="center">
   <tr>
@@ -142,12 +142,12 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Settings
 
-**Your site, your colors.** Site title, description and footer, sign-in email and password, the default theme, one of eight accent colors, and which sections show on the home page.
+**Your site, your colors.** Site title and description, the logo text and footer, sign-in email and password, the default theme, one of eight accent colors or your own from the color picker, and which sections show on the home page.
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings.png" width="400" alt="Settings page with the Site, Account, Theme and Sections cards in the light theme"><br><sub>Settings - Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings-dark.png" width="400" alt="Settings page with the Site, Account, Theme and Sections cards in the dark theme"><br><sub>Settings - Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings.png" width="400" alt="Settings page with the Site, Header and footer, Account, Theme and Sections cards in the light theme"><br><sub>Settings - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings-dark.png" width="400" alt="Settings page with the Site, Header and footer, Account, Theme and Sections cards in the dark theme"><br><sub>Settings - Dark</sub></td>
   </tr>
 </table>
 

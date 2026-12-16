@@ -157,7 +157,7 @@
 		{/each}
 	</ul>
 </Card>
-<p class="t-caption muted">The Email link is also used by the Send email button and the Get in touch section.</p>
+<p class="t-caption muted">Email is also used by the Send email and Get in touch buttons.</p>
 </div>
 
 {#if adding}
