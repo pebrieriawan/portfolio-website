@@ -10,6 +10,13 @@ My personal portfolio website, with its own admin panel to edit everything on it
   <img src="https://img.shields.io/badge/theme-light%20%2B%20dark-18181B" alt="Theme: light and dark">
 </p>
 
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/home-desktop-light.png" width="400" alt="Home page on desktop in the light theme"><br><sub>Desktop light</sub></td>
+    <td align="center"><img src="docs/images/home-desktop-dark.png" width="400" alt="Home page on desktop in the dark theme"><br><sub>Desktop dark</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <br>
   <a href="#run-it-locally"><img src="https://img.shields.io/badge/Run%20it-locally-2F6FD0?style=for-the-badge" alt="Run it locally"></a>
@@ -23,56 +30,84 @@ My personal portfolio website, with its own admin panel to edit everything on it
 - **Light and dark.** Visitors get Light, Dark or Match device, and can switch with one button.
 - **Simple to host.** One Node server and one database file, or a free Turso database.
 
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/admin-overview.png" width="400" alt="Admin overview with visitors, CV downloads, counts, recent projects and quick actions in the light theme"><br><sub>Admin light</sub></td>
+    <td align="center"><img src="docs/images/admin-overview-dark.png" width="400" alt="Admin overview in the dark theme"><br><sub>Admin dark</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 <table>
   <tr>
-    <td width="1000" valign="top">
-      <h3>Home page</h3>
-      <p><b>Everything on one page.</b></p>
-      <p>Hero with photo, greeting and a Download CV button, then Tech stack, Projects, Find me on and Contact. Each project card goes straight to its GitHub repository.</p>
-    </td>
-    <td width="1000" valign="top">
-      <h3>Light, dark and accents</h3>
-      <p><b>Your colors, their choice.</b></p>
-      <p>Pick the default mode and one of five accent colors (amber, blue, green, rose, violet) in Settings. Visitors can switch between light and dark, and the choice is remembered.</p>
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-projects-dark.png"><img src="docs/images/admin-projects.png" width="400" alt="Admin Projects list with drag handles, icons, titles, Shown or Hidden status, dates, and edit and delete buttons"></picture></td>
+    <td width="1000" valign="middle">
+      <h3>Projects</h3>
+      <p><b>Reorder with a drag.</b></p>
+      <p>Add, edit, hide or delete projects, and drag them into the order they show on the home page. Each card on the site goes straight to its GitHub repository.</p>
     </td>
   </tr>
   <tr>
-    <td width="1000" valign="top">
-      <h3>Projects</h3>
-      <p><b>Reorder with a drag.</b></p>
-      <p>Add, edit, hide or delete projects, and drag them into the order you want. Pick an icon from 300+ color icons, or upload your own SVG, PNG, JPG or WebP.</p>
+    <td width="1000" valign="middle">
+      <h3>Edit project</h3>
+      <p><b>A title, a link and an icon.</b></p>
+      <p>Pick an icon from 300+ color icons, or upload your own SVG, PNG, JPG or WebP. Turn off <i>Show on site</i> to keep a project as a draft.</p>
     </td>
-    <td width="1000" valign="top">
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-edit-project-dark.png"><img src="docs/images/admin-edit-project.png" width="400" alt="Edit project form with title, GitHub link and short description, an Icon card with Choose icon and Upload, and a Publish card with Show on site"></picture></td>
+  </tr>
+  <tr>
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-import-dark.png"><img src="docs/images/admin-import.png" width="400" alt="Import from GitHub dialog listing public repositories with language and last update, imported ones marked"></picture></td>
+    <td width="1000" valign="middle">
       <h3>Import from GitHub</h3>
       <p><b>Your repos, one click away.</b></p>
       <p>Lists your public repositories through the GitHub REST API, without forks, archived or empty repos. Pick a few and review each one before it's added. Repos you already imported are marked.</p>
     </td>
   </tr>
   <tr>
-    <td width="1000" valign="top">
+    <td width="1000" valign="middle">
       <h3>Tech stack</h3>
       <p><b>Search, don't draw.</b></p>
-      <p>Search 2,000+ brand logos by name and add them as badges. All-black logos follow the text color, so they stay readable in dark mode.</p>
+      <p>Search 2,000+ brand logos by name and add them as badges, then drag them into order. All-black logos follow the text color, so they stay readable in dark mode.</p>
     </td>
-    <td width="1000" valign="top">
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-tech-stack-dark.png"><img src="docs/images/admin-tech-stack.png" width="400" alt="Tech stack page with logo badges that can be removed, a logo search field and a preview"></picture></td>
+  </tr>
+  <tr>
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-social-links-dark.png"><img src="docs/images/admin-social-links.png" width="400" alt="Social links table with logo, label, link and a Show switch for each link"></picture></td>
+    <td width="1000" valign="middle">
       <h3>Social links</h3>
       <p><b>Type the link, get the button.</b></p>
-      <p>Pick a platform from the list or add a custom link. The link is checked as you type, and edits, logo changes and the Show switch save on their own.</p>
+      <p>Pick a platform from the list or add a custom link. The link is checked as you type, and edits, logo changes and the <i>Show</i> switch save on their own.</p>
     </td>
   </tr>
   <tr>
-    <td width="1000" valign="top">
+    <td width="1000" valign="middle">
       <h3>Profile and CV</h3>
       <p><b>Crop the photo right there.</b></p>
-      <p>Upload a photo, then crop and zoom it in the admin. Upload your CV as a PDF, and the Download CV button shows once there's one.</p>
+      <p>Upload a photo, then crop and zoom it in the admin. Upload your CV as a PDF, and the <b>Download CV</b> button shows once there's one.</p>
     </td>
-    <td width="1000" valign="top">
-      <h3>Overview and settings</h3>
-      <p><b>Know what's happening.</b></p>
-      <p>Visitors, CV downloads and counts at a glance, plus recent projects. Settings has the site title and footer, sign-in email, password, theme and which sections show.</p>
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-profile-dark.png"><img src="docs/images/admin-profile.png" width="400" alt="Profile page with the photo, the CV file and the basic info fields"></picture></td>
+  </tr>
+  <tr>
+    <td width="1000" align="center" valign="middle"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-settings-dark.png"><img src="docs/images/admin-settings.png" width="400" alt="Settings page with the Site and Account cards on the left and the Theme and Sections cards on the right"></picture></td>
+    <td width="1000" valign="middle">
+      <h3>Settings</h3>
+      <p><b>Your site, your colors.</b></p>
+      <p>Site title, description and footer, sign-in email and password, the default theme, one of five accent colors, and which sections show on the home page.</p>
     </td>
+  </tr>
+</table>
+
+## Desktop and mobile
+
+The home page has its own phone layout, with the section links in a menu. Shown at the same scale.
+
+<table align="center">
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="docs/images/home-mobile-light.png" width="100%" alt="Home page on a phone in the light theme"><br><sub>Mobile light</sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/images/home-mobile-dark.png" width="100%" alt="Home page on a phone in the dark theme"><br><sub>Mobile dark</sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/images/mobile-menu-light.png" width="100%" alt="Mobile menu in the light theme"><br><sub>Menu light</sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/images/mobile-menu-dark.png" width="100%" alt="Mobile menu in the dark theme"><br><sub>Menu dark</sub></td>
   </tr>
 </table>
 
@@ -93,6 +128,13 @@ My personal portfolio website, with its own admin panel to edit everything on it
 - **Visitor counts without tracking.** A visitor is counted once per day from a hash of the IP and browser, kept for that day only. No cookies, no analytics service. Bots and your own visits aren't counted.
 - **Safe uploads.** File types and sizes are checked on the server, PDFs by their content, and uploaded SVGs are served in a sandbox.
 - **No secrets in the repo.** Settings come from environment variables; see [`.env.example`](.env.example).
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/admin-login.png" width="400" alt="Admin sign-in page with email and password in the light theme"><br><sub>Sign in light</sub></td>
+    <td align="center"><img src="docs/images/admin-login-dark.png" width="400" alt="Admin sign-in page in the dark theme"><br><sub>Sign in dark</sub></td>
+  </tr>
+</table>
 
 ## Run it locally
 
@@ -190,4 +232,4 @@ Personal project. All rights reserved.
 
 ---
 
-<p align="center"><sub>Made in Bali, Indonesia.<br>Logos from Iconify (<code>logos</code>, <code>flat-color-icons</code>) and icons from Lucide, under their own licenses.</sub></p>
+<p align="center"><sub>Made in Bali, Indonesia. Screenshots are from the Figma design.<br>Logos from Iconify (<code>logos</code>, <code>flat-color-icons</code>) and icons from Lucide, under their own licenses.</sub></p>
