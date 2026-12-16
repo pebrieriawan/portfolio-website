@@ -1,5 +1,5 @@
 # Builds the site and deploys it to Azure App Service on every push to main.
-# Setup (once): see "Deploy to Azure" in README.md.
+# Setup (once): see "Azure App Service" under Deploy in README.md.
 #   Repository variable AZURE_WEBAPP_NAME             the App Service name
 #   Repository secret   AZURE_WEBAPP_PUBLISH_PROFILE  the downloaded publish profile
 name: Deploy to Azure
@@ -26,7 +26,7 @@ jobs:
           PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
         run: |
           if [ -z "$APP_NAME" ] || [ -z "$PUBLISH_PROFILE" ]; then
-            echo "::error::Set the AZURE_WEBAPP_NAME variable and the AZURE_WEBAPP_PUBLISH_PROFILE secret. See 'Deploy to Azure' in README.md."
+            echo "::error::Set the AZURE_WEBAPP_NAME variable and the AZURE_WEBAPP_PUBLISH_PROFILE secret. See 'Azure App Service' under Deploy in README.md."
             exit 1
           fi
 

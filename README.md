@@ -20,7 +20,7 @@ My personal portfolio website, with its own admin panel to edit everything on it
 <p align="center">
   <br>
   <a href="#run-it-locally"><img src="https://img.shields.io/badge/Run%20it-locally-2F6FD0?style=for-the-badge" alt="Run it locally"></a>
-  <a href="#deploy"><img src="https://img.shields.io/badge/Deploy-guide-18181B?style=for-the-badge" alt="Deploy guide"></a>
+  <a href="#azure-app-service"><img src="https://img.shields.io/badge/Deploy-Azure-0078D4?style=for-the-badge" alt="Deploy to Azure"></a>
 </p>
 
 ## At a glance
@@ -28,7 +28,7 @@ My personal portfolio website, with its own admin panel to edit everything on it
 - **Light.** About 130 KB over the wire for the home page: 35 KB of HTML, 58 KB of JavaScript, 7 KB of CSS and 30 KB of fonts, all compressed. Icons are drawn on the server, so they cost no extra requests.
 - **Yours to edit.** Profile, projects, tech stack, social links, theme and sections all change from `/admin`, with no redeploy.
 - **Light and dark.** Visitors get Light, Dark or Match device, and can switch with one button.
-- **Simple to host.** One Node server and one database file, or a free Turso database.
+- **Simple to host.** One Node server and one database file, or a free Turso database. Pushes to `main` deploy to Azure on their own.
 
 <table align="center">
   <tr>
@@ -155,6 +155,7 @@ Useful commands:
 - `npm run check` type-checks Svelte and TypeScript.
 - `npm run build` makes the production build in `build/`, and `node build` runs it.
 - `npm run preview` previews the production build.
+- `npm run reset-password` sets a new admin password. See [Forgot the password](#forgot-the-password).
 
 ## Configuration
 
@@ -171,8 +172,22 @@ Everything is set with environment variables. See [`.env.example`](.env.example)
 | `ORIGIN` | Production | | Public URL, e.g. `https://your-domain.com` |
 | `BODY_SIZE_LIMIT` | Production | `512K` | Set to `10M` so CV uploads fit |
 | `PORT` | No | `3000` | Port for `node build` |
+| `ADDRESS_HEADER` | Behind a proxy | | `X-Forwarded-For` on Azure, so visitor counts and sign-in limits see the real address |
+| `XFF_DEPTH` | Behind a proxy | | `1` on Azure |
 
 `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only read when no admin exists yet. After that, change them in **Admin > Settings > Account**. Changing the password signs out every other device.
+
+## Forgot the password
+
+Run this on the machine that hosts the site, in the project folder:
+
+```bash
+npm run reset-password
+```
+
+It shows the admin email, asks for a new password twice (at least 10 characters, hidden as you type), saves it and signs out every device. To change the sign-in email too, add it: `npm run reset-password -- --email you@example.com`.
+
+The command uses the same database as the site (`DATABASE_URL` from the environment or `.env`). Only someone with access to the server can run it, so it can't be used from the website.
 
 ## Project structure
 
@@ -205,6 +220,46 @@ src/
 ```
 
 ## Deploy
+
+### Azure App Service
+
+Every push to `main` builds the site, type-checks it and deploys it to Azure with [GitHub Actions](.github/workflows/deploy-azure.yml). Set it up once:
+
+1. **Create the app.** In the [Azure portal](https://portal.azure.com), choose *Create a resource*, then *Web App*:
+   - *Publish:* Code. *Runtime stack:* Node 22 LTS. *Operating system:* Linux.
+   - *Pricing plan:* Free F1 is enough to try it. A paid plan such as Basic B1 keeps the site awake and lets you add your own domain.
+2. **Set the startup command.** In the app, open *Settings > Configuration > General settings*. Set *Startup Command* to `node build`, turn on *SCM Basic Auth Publishing Credentials*, and save.
+3. **Add the settings.** In *Settings > Environment variables*, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `ADMIN_EMAIL` | Your sign-in email |
+   | `ADMIN_PASSWORD` | A strong password, only used for the first start |
+   | `DATABASE_URL` | `file:/home/data/portfolio.db` (kept across deploys), or a Turso URL |
+   | `DATABASE_AUTH_TOKEN` | Only for Turso |
+   | `ORIGIN` | `https://<app-name>.azurewebsites.net`, or your own domain |
+   | `BODY_SIZE_LIMIT` | `10M` |
+   | `ADDRESS_HEADER` | `X-Forwarded-For` |
+   | `XFF_DEPTH` | `1` |
+   | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` (the workflow already builds it) |
+   | `GITHUB_TOKEN` | Optional |
+
+   A database file on `/home` only works with one instance, so keep the app at one instance, or use Turso.
+4. **Connect GitHub.** On the app's *Overview*, choose *Download publish profile*. In this GitHub repository, open *Settings > Secrets and variables > Actions*:
+   - On the *Secrets* tab, add `AZURE_WEBAPP_PUBLISH_PROFILE` and paste the whole file.
+   - On the *Variables* tab, add `AZURE_WEBAPP_NAME` with the app name.
+5. **Deploy.** Push to `main`, or open *Actions > Deploy to Azure > Run workflow*. Then open `/admin`, sign in, and change the password in Settings.
+
+To reset the password on Azure, open the app's *Development Tools > SSH* and run:
+
+```bash
+cd /home/site/wwwroot
+DATABASE_URL=file:/home/data/portfolio.db node scripts/reset-password.mjs
+```
+
+Use the same `DATABASE_URL` as in the app settings. With Turso, also put `DATABASE_AUTH_TOKEN=...` in front.
+
+### Any other Node host
 
 The app is a plain Node server, so any host that runs Node 22 works: Railway, Render, Fly.io or a VPS.
 
