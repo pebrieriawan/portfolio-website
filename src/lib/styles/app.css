@@ -344,3 +344,22 @@ svg {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* ---------- Drag to reorder ---------- */
+
+.sort-ghost {
+	position: fixed !important;
+	z-index: 95;
+	margin: 0 !important;
+	pointer-events: none;
+	box-shadow: var(--shadow-pop) !important;
+	outline: 2px solid var(--accent);
+	outline-offset: -1px;
+	background: var(--bg-surface) !important;
+	opacity: 0.97;
+}
+body.is-sorting,
+body.is-sorting * {
+	cursor: grabbing !important;
+	user-select: none;
+}
