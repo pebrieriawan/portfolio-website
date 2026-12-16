@@ -136,7 +136,10 @@
 	.quick {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 16px;
+	}
+	.quick :global(.btn) {
+		justify-content: flex-start;
 	}
 	@media (max-width: 1100px) {
 		.stats {
