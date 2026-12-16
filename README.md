@@ -12,8 +12,8 @@ My personal portfolio website, with its own admin panel to edit everything on it
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/home-desktop-light.png" width="400" alt="Home page on desktop in the light theme"><br><sub>Home on desktop · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/home-desktop-dark.png" width="400" alt="Home page on desktop in the dark theme"><br><sub>Home on desktop · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/home-desktop-light.png" width="400" alt="Home page on desktop in the light theme"><br><sub>Home on desktop - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/home-desktop-dark.png" width="400" alt="Home page on desktop in the dark theme"><br><sub>Home on desktop - Dark</sub></td>
   </tr>
 </table>
 
@@ -36,15 +36,15 @@ One page with the profile, projects, tech stack and contact links. Desktop is at
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/home-mobile-light.png" width="200" alt="Home page on a phone in the light theme"><br><sub>Home on a phone · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/home-mobile-dark.png" width="200" alt="Home page on a phone in the dark theme"><br><sub>Home on a phone · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/home-mobile-light.png" width="200" alt="Home page on a phone in the light theme"><br><sub>Home on a phone - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/home-mobile-dark.png" width="200" alt="Home page on a phone in the dark theme"><br><sub>Home on a phone - Dark</sub></td>
   </tr>
 </table>
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/mobile-menu-light.png" width="200" alt="Mobile menu in the light theme"><br><sub>Menu on a phone · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/mobile-menu-dark.png" width="200" alt="Mobile menu in the dark theme"><br><sub>Menu on a phone · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/mobile-menu-light.png" width="200" alt="Mobile menu in the light theme"><br><sub>Menu on a phone - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/mobile-menu-dark.png" width="200" alt="Mobile menu in the dark theme"><br><sub>Menu on a phone - Dark</sub></td>
   </tr>
 </table>
 
@@ -58,8 +58,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-login.png" width="400" alt="Admin sign-in page with email and password in the light theme"><br><sub>Sign in · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-login-dark.png" width="400" alt="Admin sign-in page with email and password in the dark theme"><br><sub>Sign in · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-login.png" width="400" alt="Admin sign-in page with email and password in the light theme"><br><sub>Sign in - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-login-dark.png" width="400" alt="Admin sign-in page with email and password in the dark theme"><br><sub>Sign in - Dark</sub></td>
   </tr>
 </table>
 
@@ -69,8 +69,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-overview.png" width="400" alt="Admin overview with visitors, CV downloads, counts, recent projects and quick actions in the light theme"><br><sub>Overview · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-overview-dark.png" width="400" alt="Admin overview with visitors, CV downloads, counts, recent projects and quick actions in the dark theme"><br><sub>Overview · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-overview.png" width="400" alt="Admin overview with visitors, CV downloads, counts, recent projects and quick actions in the light theme"><br><sub>Overview - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-overview-dark.png" width="400" alt="Admin overview with visitors, CV downloads, counts, recent projects and quick actions in the dark theme"><br><sub>Overview - Dark</sub></td>
   </tr>
 </table>
 
@@ -80,8 +80,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-profile.png" width="400" alt="Profile page with the photo, the CV file and the basic info fields in the light theme"><br><sub>Profile and CV · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-profile-dark.png" width="400" alt="Profile page with the photo, the CV file and the basic info fields in the dark theme"><br><sub>Profile and CV · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-profile.png" width="400" alt="Profile page with the photo, the CV file and the basic info fields in the light theme"><br><sub>Profile and CV - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-profile-dark.png" width="400" alt="Profile page with the photo, the CV file and the basic info fields in the dark theme"><br><sub>Profile and CV - Dark</sub></td>
   </tr>
 </table>
 
@@ -91,8 +91,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-projects.png" width="400" alt="Admin Projects list with drag handles, icons, titles, Shown or Hidden status, dates, and edit and delete buttons in the light theme"><br><sub>Projects · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-projects-dark.png" width="400" alt="Admin Projects list with drag handles, icons, titles, Shown or Hidden status, dates, and edit and delete buttons in the dark theme"><br><sub>Projects · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-projects.png" width="400" alt="Admin Projects list with drag handles, icons, titles, Shown or Hidden status, dates, and edit and delete buttons in the light theme"><br><sub>Projects - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-projects-dark.png" width="400" alt="Admin Projects list with drag handles, icons, titles, Shown or Hidden status, dates, and edit and delete buttons in the dark theme"><br><sub>Projects - Dark</sub></td>
   </tr>
 </table>
 
@@ -102,8 +102,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-edit-project.png" width="400" alt="Edit project form with title, GitHub link and short description, an Icon card and a Publish card in the light theme"><br><sub>Edit project · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-edit-project-dark.png" width="400" alt="Edit project form with title, GitHub link and short description, an Icon card and a Publish card in the dark theme"><br><sub>Edit project · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-edit-project.png" width="400" alt="Edit project form with title, GitHub link and short description, an Icon card and a Publish card in the light theme"><br><sub>Edit project - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-edit-project-dark.png" width="400" alt="Edit project form with title, GitHub link and short description, an Icon card and a Publish card in the dark theme"><br><sub>Edit project - Dark</sub></td>
   </tr>
 </table>
 
@@ -113,8 +113,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-import.png" width="400" alt="Import from GitHub dialog listing public repositories with language and last update in the light theme"><br><sub>Import from GitHub · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-import-dark.png" width="400" alt="Import from GitHub dialog listing public repositories with language and last update in the dark theme"><br><sub>Import from GitHub · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-import.png" width="400" alt="Import from GitHub dialog listing public repositories with language and last update in the light theme"><br><sub>Import from GitHub - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-import-dark.png" width="400" alt="Import from GitHub dialog listing public repositories with language and last update in the dark theme"><br><sub>Import from GitHub - Dark</sub></td>
   </tr>
 </table>
 
@@ -124,8 +124,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-tech-stack.png" width="400" alt="Tech stack page with logo badges, a logo search field and a preview in the light theme"><br><sub>Tech stack · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-tech-stack-dark.png" width="400" alt="Tech stack page with logo badges, a logo search field and a preview in the dark theme"><br><sub>Tech stack · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-tech-stack.png" width="400" alt="Tech stack page with logo badges, a logo search field and a preview in the light theme"><br><sub>Tech stack - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-tech-stack-dark.png" width="400" alt="Tech stack page with logo badges, a logo search field and a preview in the dark theme"><br><sub>Tech stack - Dark</sub></td>
   </tr>
 </table>
 
@@ -135,8 +135,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-social-links.png" width="400" alt="Social links table with logo, label, link and a Show switch for each link in the light theme"><br><sub>Social links · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-social-links-dark.png" width="400" alt="Social links table with logo, label, link and a Show switch for each link in the dark theme"><br><sub>Social links · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-social-links.png" width="400" alt="Social links table with logo, label, link and a Show switch for each link in the light theme"><br><sub>Social links - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-social-links-dark.png" width="400" alt="Social links table with logo, label, link and a Show switch for each link in the dark theme"><br><sub>Social links - Dark</sub></td>
   </tr>
 </table>
 
@@ -146,8 +146,8 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings.png" width="400" alt="Settings page with the Site, Account, Theme and Sections cards in the light theme"><br><sub>Settings · Light</sub></td>
-    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings-dark.png" width="400" alt="Settings page with the Site, Account, Theme and Sections cards in the dark theme"><br><sub>Settings · Dark</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings.png" width="400" alt="Settings page with the Site, Account, Theme and Sections cards in the light theme"><br><sub>Settings - Light</sub></td>
+    <td width="50%" align="center" valign="top"><img src="docs/images/admin-settings-dark.png" width="400" alt="Settings page with the Site, Account, Theme and Sections cards in the dark theme"><br><sub>Settings - Dark</sub></td>
   </tr>
 </table>
 

@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} · Admin</title>
+	<title>{title} - Admin</title>
 </svelte:head>
 
 <div class="shell">
