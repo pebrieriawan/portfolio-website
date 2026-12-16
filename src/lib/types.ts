@@ -1,0 +1,83 @@
+export type ThemeMode = 'light' | 'dark' | 'system';
+export type Accent = 'amber' | 'blue' | 'green' | 'rose' | 'violet';
+
+export interface Profile {
+	fullName: string;
+	shortName: string;
+	greeting: string;
+	location: string;
+	publicEmail: string;
+	role: string;
+	intro: string;
+	photoFileId: string | null;
+	cvFileId: string | null;
+}
+
+export interface SiteSettings {
+	title: string;
+	description: string;
+	copyrightName: string;
+	footerNote: string;
+}
+
+export interface ThemeSettings {
+	defaultMode: ThemeMode;
+	accent: Accent;
+	showThemeSwitch: boolean;
+	showMenuLinks: boolean;
+}
+
+export interface SectionSettings {
+	techStack: boolean;
+	projects: boolean;
+	findMe: boolean;
+	contact: boolean;
+}
+
+export interface Settings {
+	profile: Profile;
+	site: SiteSettings;
+	theme: ThemeSettings;
+	sections: SectionSettings;
+}
+
+/** Icon reference: "logos:react", "fc:globe", or "file:<id>" for an upload. */
+export type IconRef = string;
+
+export interface Project {
+	id: number;
+	title: string;
+	description: string;
+	githubUrl: string;
+	icon: IconRef;
+	published: boolean;
+	position: number;
+	repoId: number | null;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface Badge {
+	id: number;
+	name: string;
+	icon: IconRef;
+	position: number;
+}
+
+export interface SocialLink {
+	id: number;
+	platform: string;
+	label: string;
+	url: string;
+	icon: IconRef;
+	visible: boolean;
+	position: number;
+}
+
+export interface FileMeta {
+	id: string;
+	name: string;
+	mime: string;
+	size: number;
+	createdAt: string;
+}
