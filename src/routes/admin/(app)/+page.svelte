@@ -4,18 +4,13 @@
 	import Link from '#lib/components/icons/Link.svelte';
 	import Eye from '#lib/components/icons/Eye.svelte';
 	import Download from '#lib/components/icons/Download.svelte';
-	import Plus from '#lib/components/icons/Plus.svelte';
-	import Github from '#lib/components/icons/Github.svelte';
-	import User from '#lib/components/icons/User.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
-	import Button from '#lib/components/ui/Button.svelte';
-	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 	import VisitsChart from '#lib/components/admin/VisitsChart.svelte';
 	import TrackingLinksModal from '#lib/components/admin/TrackingLinksModal.svelte';
 	import { page } from '$app/state';
-	import { formatDate, formatNumber } from '#lib/format.ts';
+	import { formatNumber } from '#lib/format.ts';
 	import { clockIn, greeting } from '#lib/timezones.ts';
 
 	let { data } = $props();
@@ -138,35 +133,6 @@
 				<p class="t-caption muted">Share your links to see where visitors come from.</p>
 			</div>
 		{/if}
-	</Card>
-</div>
-
-<div class="grid">
-	<Card title="Recent projects" description="The last projects you changed.">
-		{#if data.recent.length}
-			<ul class="recent">
-				{#each data.recent as p (p.id)}
-					<li>
-						<a href="/admin/projects/{p.id}">
-							<IconTile icon={p.icon} svg={p.iconSvg} size={36} iconSize={18} />
-							<span class="title">{p.title}</span>
-							<span class="date t-caption muted">{formatDate(p.updatedAt, data.timeZone)}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="t-small muted">No projects yet.</p>
-		{/if}
-	</Card>
-
-	<Card title="Quick actions" description="Common things to change.">
-		<div class="quick">
-			<Button variant="primary" block href="/admin/projects/new"><Plus size={16} /> Add project</Button>
-			<Button block href="/admin/projects?import=1"><Github size={16} /> Import from GitHub</Button>
-			<Button block href="/admin/profile"><User size={16} /> Edit profile</Button>
-			<Button block href="/admin/social-links"><Link size={16} /> Edit social links</Button>
-		</div>
 	</Card>
 </div>
 
@@ -350,41 +316,6 @@
 		border-radius: 999px;
 		background: var(--bg-subtle);
 		color: var(--text-primary);
-	}
-	.recent {
-		display: flex;
-		flex-direction: column;
-		margin: 0 -8px;
-		padding: 0;
-		list-style: none;
-	}
-	.recent a {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 8px;
-		border-radius: 8px;
-		transition: background-color 0.15s ease;
-	}
-	.recent a:hover {
-		background: var(--bg-subtle);
-	}
-	.title {
-		flex: 1;
-		min-width: 0;
-		font-size: 13px;
-		font-weight: 500;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.quick {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-	.quick :global(.btn) {
-		justify-content: flex-start;
 	}
 	@media (max-width: 1100px) {
 		.stats {

@@ -1,4 +1,4 @@
-import { countProjects, recentProjects } from '#lib/server/projects.ts';
+import { countProjects } from '#lib/server/projects.ts';
 import { listBadges } from '#lib/server/badges.ts';
 import { listSocialLinks } from '#lib/server/social.ts';
 import { dailyCounts, getStats, sourceCounts, sourceName } from '#lib/server/stats.ts';
@@ -8,13 +8,12 @@ import { MAIN_APPS, SHORT_PRESETS } from '#lib/sources.ts';
 
 export async function load({ url }) {
 	const days = await dailyCounts(30);
-	const [projects, badges, links, stats, recent, shortLinks, recentSources, allSources] =
+	const [projects, badges, links, stats, shortLinks, recentSources, allSources] =
 		await Promise.all([
 			countProjects(),
 			listBadges(),
 			listSocialLinks(),
 			getStats(),
-			recentProjects(4),
 			listShortLinks(),
 			sourceCounts(days[0].day),
 			sourceCounts()
@@ -31,7 +30,6 @@ export async function load({ url }) {
 
 	return {
 		counts: { projects, badges: badges.length, links: links.length, ...stats },
-		recent: withIcons(recent),
 		days,
 		sources,
 		tracking: {

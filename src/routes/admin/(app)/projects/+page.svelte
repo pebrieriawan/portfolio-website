@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { flip } from 'svelte/animate';
 	import { untrack } from 'svelte';
-	import { invalidateAll, replaceState } from '$app/navigation';
-	import { page } from '$app/state';
+	import { invalidateAll } from '$app/navigation';
 	import ImportModal from '#lib/components/admin/ImportModal.svelte';
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Pencil from '#lib/components/icons/Pencil.svelte';
@@ -46,11 +45,9 @@
 		}
 	});
 
-	// Opened by the button, or by /admin/projects?import=1 (e.g. from Overview).
-	let importOpen = $state(untrack(() => page.url.searchParams.has('import')));
+	let importOpen = $state(false);
 	function closeImport() {
 		importOpen = false;
-		if (page.url.searchParams.has('import')) replaceState('/admin/projects', {});
 	}
 
 	let toDelete = $state<Row | null>(null);

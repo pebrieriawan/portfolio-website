@@ -21,14 +21,6 @@ export async function listProjects(opts: { publishedOnly?: boolean } = {}): Prom
 	return rows.map(toProject);
 }
 
-export async function recentProjects(limit = 4): Promise<Project[]> {
-	const { rows } = await (await db()).execute({
-		sql: 'SELECT * FROM projects ORDER BY updated_at DESC, id DESC LIMIT ?',
-		args: [limit]
-	});
-	return rows.map(toProject);
-}
-
 export async function getProject(id: number): Promise<Project | null> {
 	const { rows } = await (await db()).execute({ sql: 'SELECT * FROM projects WHERE id = ?', args: [id] });
 	return rows[0] ? toProject(rows[0]) : null;
