@@ -7,7 +7,8 @@ import { withIcons } from '#lib/server/icons.ts';
 import { MAIN_APPS, SHORT_PRESETS } from '#lib/sources.ts';
 
 export async function load({ url }) {
-	const days = await dailyCounts(30);
+	// A year of days: the Visits card groups them into 7 days, 30 days or 52 weeks.
+	const days = await dailyCounts(364);
 	const [projects, badges, links, stats, shortLinks, recentSources, allSources] =
 		await Promise.all([
 			countProjects(),
@@ -15,7 +16,7 @@ export async function load({ url }) {
 			listSocialLinks(),
 			getStats(),
 			listShortLinks(),
-			sourceCounts(days[0].day),
+			sourceCounts(days[days.length - 30].day),
 			sourceCounts()
 		]);
 

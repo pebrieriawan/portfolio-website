@@ -7,7 +7,7 @@
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
-	import VisitsChart from '#lib/components/admin/VisitsChart.svelte';
+	import VisitsCard from '#lib/components/admin/VisitsCard.svelte';
 	import TrackingLinksModal from '#lib/components/admin/TrackingLinksModal.svelte';
 	import { page } from '$app/state';
 	import { formatNumber } from '#lib/format.ts';
@@ -23,25 +23,6 @@
 		{ label: 'Visitors', value: data.counts.visitors, icon: Eye },
 		{ label: 'CV downloads', value: data.counts.cvDownloads, icon: Download }
 	]);
-
-	// Visits chart: visitors or CV downloads per day.
-	type Metric = 'visitors' | 'cvDownloads';
-	let metric = $state<Metric>('visitors');
-	const metrics: { id: Metric; label: string; unit: [string, string] }[] = [
-		{ id: 'visitors', label: 'Visitors', unit: ['visitor', 'visitors'] },
-		{ id: 'cvDownloads', label: 'CV downloads', unit: ['CV download', 'CV downloads'] }
-	];
-	const current = $derived(metrics.find((m) => m.id === metric)!);
-	const series = $derived(data.days.map((d) => ({ day: d.day, value: d[metric] })));
-
-	function onMetricKey(e: KeyboardEvent) {
-		if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-		e.preventDefault();
-		const i = metrics.findIndex((m) => m.id === metric);
-		const next = metrics[(i + 1) % metrics.length];
-		metric = next.id;
-		(e.currentTarget as HTMLElement).parentElement?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
-	}
 
 	let tracking = $state(false);
 
@@ -86,27 +67,7 @@
 </div>
 
 <div class="grid traffic">
-	<Card title="Visits" description="Visitors in the last 30 days.">
-		{#snippet actions()}
-			<div class="chips" role="radiogroup" aria-label="Show">
-				{#each metrics as m (m.id)}
-					<button
-						type="button"
-						class="chip"
-						role="radio"
-						data-id={m.id}
-						aria-checked={metric === m.id}
-						tabindex={metric === m.id ? 0 : -1}
-						onclick={() => (metric = m.id)}
-						onkeydown={onMetricKey}
-					>
-						{m.label}
-					</button>
-				{/each}
-			</div>
-		{/snippet}
-		<VisitsChart days={series} unit={current.unit} />
-	</Card>
+	<VisitsCard days={data.days} />
 
 	<Card title="Top sources" description="Where visits came from.">
 		{#snippet actions()}
@@ -209,36 +170,6 @@
 	}
 	.traffic {
 		align-items: stretch;
-	}
-	.chips {
-		display: flex;
-		gap: 8px;
-	}
-	.chip {
-		display: inline-flex;
-		align-items: center;
-		height: 32px;
-		padding: 0 14px;
-		border-radius: 999px;
-		border: 1px solid var(--border-default);
-		background: var(--bg-surface);
-		font-size: 13px;
-		font-weight: 500;
-		white-space: nowrap;
-		color: var(--text-secondary);
-		transition:
-			border-color 0.2s ease,
-			background-color 0.2s ease,
-			color 0.2s ease;
-	}
-	.chip:hover {
-		border-color: var(--border-strong);
-		color: var(--text-primary);
-	}
-	.chip[aria-checked='true'] {
-		border-color: var(--bg-inverse);
-		background: var(--bg-inverse);
-		color: var(--text-inverse);
 	}
 	.icon-btn {
 		display: inline-flex;
