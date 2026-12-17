@@ -107,8 +107,9 @@
 			</ul>
 		{:else}
 			<div class="no-sources">
-				<p class="t-small muted">No visits yet. Share your links to see where visitors come from.</p>
-				<Button size="sm" onclick={() => (tracking = true)}><Link size={16} /> Get link</Button>
+				<span class="no-icon"><Eye size={20} /></span>
+				<p class="t-small-medium">No visits yet</p>
+				<p class="t-caption muted">Share your links to see where visitors come from.</p>
 			</div>
 		{/if}
 	</Card>
@@ -123,7 +124,7 @@
 						<a href="/admin/projects/{p.id}">
 							<IconTile icon={p.icon} svg={p.iconSvg} size={36} iconSize={18} />
 							<span class="title">{p.title}</span>
-							<span class="date t-caption muted">{formatDate(p.updatedAt)}</span>
+							<span class="date t-caption muted">{formatDate(p.updatedAt, data.timeZone)}</span>
 						</a>
 					</li>
 				{/each}
@@ -283,9 +284,24 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: center;
-		gap: 12px;
+		gap: 4px;
+		padding: 0 16px;
+		text-align: center;
+	}
+	.no-sources .t-caption {
+		max-width: 220px;
+	}
+	.no-icon {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		margin-bottom: 12px;
+		border-radius: 999px;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
 	}
 	.recent {
 		display: flex;
