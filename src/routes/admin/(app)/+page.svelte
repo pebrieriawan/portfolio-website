@@ -197,26 +197,31 @@
 	}
 	.chips {
 		display: flex;
-		gap: 4px;
-		padding: 3px;
-		border-radius: 8px;
-		border: 1px solid var(--border-default);
+		gap: 8px;
 	}
 	.chip {
-		height: 26px;
-		padding: 0 10px;
-		border-radius: 6px;
-		font-size: 12px;
+		display: inline-flex;
+		align-items: center;
+		height: 32px;
+		padding: 0 14px;
+		border-radius: 999px;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		font-size: 13px;
 		font-weight: 500;
+		white-space: nowrap;
 		color: var(--text-secondary);
 		transition:
+			border-color 0.2s ease,
 			background-color 0.2s ease,
 			color 0.2s ease;
 	}
 	.chip:hover {
+		border-color: var(--border-strong);
 		color: var(--text-primary);
 	}
 	.chip[aria-checked='true'] {
+		border-color: var(--bg-inverse);
 		background: var(--bg-inverse);
 		color: var(--text-inverse);
 	}
