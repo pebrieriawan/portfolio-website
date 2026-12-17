@@ -11,6 +11,10 @@
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
+	import Tooltip from '#lib/components/ui/Tooltip.svelte';
+	import VisitsChart from '#lib/components/admin/VisitsChart.svelte';
+	import TrackingLinksModal from '#lib/components/admin/TrackingLinksModal.svelte';
+	import { page } from '$app/state';
 	import { formatDate, formatNumber } from '#lib/format.ts';
 
 	let { data } = $props();
@@ -23,6 +27,27 @@
 		{ label: 'Visitors', value: data.counts.visitors, icon: Eye },
 		{ label: 'CV downloads', value: data.counts.cvDownloads, icon: Download }
 	]);
+
+	// Visits chart: visitors or CV downloads per day.
+	type Metric = 'visitors' | 'cvDownloads';
+	let metric = $state<Metric>('visitors');
+	const metrics: { id: Metric; label: string; unit: [string, string] }[] = [
+		{ id: 'visitors', label: 'Visitors', unit: ['visitor', 'visitors'] },
+		{ id: 'cvDownloads', label: 'CV downloads', unit: ['CV download', 'CV downloads'] }
+	];
+	const current = $derived(metrics.find((m) => m.id === metric)!);
+	const series = $derived(data.days.map((d) => ({ day: d.day, value: d[metric] })));
+
+	function onMetricKey(e: KeyboardEvent) {
+		if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+		e.preventDefault();
+		const i = metrics.findIndex((m) => m.id === metric);
+		const next = metrics[(i + 1) % metrics.length];
+		metric = next.id;
+		(e.currentTarget as HTMLElement).parentElement?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
+	}
+
+	let tracking = $state(false);
 </script>
 
 <PageHeader title="Welcome back, {firstName}" subtitle="Here is how your site looks today." />
@@ -37,6 +62,56 @@
 			<span class="value">{formatNumber(stat.value)}</span>
 		</div>
 	{/each}
+</div>
+
+<div class="grid traffic">
+	<Card title="Visits" description="Visitors in the last 30 days.">
+		{#snippet actions()}
+			<div class="chips" role="radiogroup" aria-label="Show">
+				{#each metrics as m (m.id)}
+					<button
+						type="button"
+						class="chip"
+						role="radio"
+						data-id={m.id}
+						aria-checked={metric === m.id}
+						tabindex={metric === m.id ? 0 : -1}
+						onclick={() => (metric = m.id)}
+						onkeydown={onMetricKey}
+					>
+						{m.label}
+					</button>
+				{/each}
+			</div>
+		{/snippet}
+		<VisitsChart days={series} unit={current.unit} />
+	</Card>
+
+	<Card title="Top sources" description="Where visits came from.">
+		{#snippet actions()}
+			<Tooltip text="Get link">
+				<button type="button" class="icon-btn" aria-label="Get link" onclick={() => (tracking = true)}>
+					<Link size={18} />
+				</button>
+			</Tooltip>
+		{/snippet}
+		{#if data.sources.length}
+			<ul class="sources">
+				{#each data.sources as s (s.name)}
+					<li>
+						<span class="source-name t-small" title={s.name}>{s.name}</span>
+						<span class="track"><span class="fill" style:width="{(s.count / data.sources[0].count) * 100}%"></span></span>
+						<span class="pct t-small muted">{s.percent}%</span>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<div class="no-sources">
+				<p class="t-small muted">No visits yet. Share your links to see where visitors come from.</p>
+				<Button size="sm" onclick={() => (tracking = true)}><Link size={16} /> Get link</Button>
+			</div>
+		{/if}
+	</Card>
 </div>
 
 <div class="grid">
@@ -67,6 +142,17 @@
 		</div>
 	</Card>
 </div>
+
+{#if tracking}
+	<TrackingLinksModal
+		origin={page.url.origin}
+		host={data.tracking.host}
+		apps={data.tracking.apps}
+		presets={data.tracking.presets}
+		links={data.tracking.links}
+		onclose={() => (tracking = false)}
+	/>
+{/if}
 
 <style>
 	.stats {
@@ -105,6 +191,96 @@
 		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
 		gap: 16px;
 		align-items: start;
+	}
+	.traffic {
+		align-items: stretch;
+	}
+	.chips {
+		display: flex;
+		gap: 4px;
+		padding: 3px;
+		border-radius: 8px;
+		border: 1px solid var(--border-default);
+	}
+	.chip {
+		height: 26px;
+		padding: 0 10px;
+		border-radius: 6px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--text-secondary);
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease;
+	}
+	.chip:hover {
+		color: var(--text-primary);
+	}
+	.chip[aria-checked='true'] {
+		background: var(--bg-inverse);
+		color: var(--text-inverse);
+	}
+	.icon-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 8px;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease;
+	}
+	.icon-btn:hover {
+		background: var(--bg-subtle);
+		color: var(--text-primary);
+	}
+	.sources {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.sources li {
+		display: grid;
+		grid-template-columns: 84px minmax(0, 1fr) 40px;
+		align-items: center;
+		gap: 12px;
+	}
+	.source-name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.track {
+		height: 6px;
+		border-radius: 3px;
+		background: var(--bg-subtle);
+		overflow: hidden;
+	}
+	.fill {
+		display: block;
+		height: 100%;
+		border-radius: 3px;
+		background: var(--accent);
+		transition: width 0.5s ease;
+	}
+	.pct {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	.no-sources {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 12px;
 	}
 	.recent {
 		display: flex;

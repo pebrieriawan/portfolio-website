@@ -65,7 +65,9 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Overview
 
-**Where things stand.** Visitors and CV downloads, how many projects, badges and links are on the site, the latest projects and quick actions.
+**Where things stand.** Visitors and CV downloads over the last 30 days, where visits came from, how many projects, badges and links are on the site, the latest projects and quick actions.
+
+**Tracking links.** *Get link* on Top sources gives you the main link and short links like `/cv` or `/wa`, each with a QR code. Visits from Instagram, TikTok, LinkedIn, Facebook, X, Threads, YouTube and GitHub are recognized on the main link, and other sites by name. Short links are for places that hide where visitors come from, like WhatsApp, your CV and job sites. Visits with no sign of where they came from count as Direct. The CV download itself is at `/cv.pdf`.
 
 <table align="center">
   <tr>
@@ -165,7 +167,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 - **One admin, no third party.** Passwords are hashed with scrypt. The session is an httpOnly cookie, and only its hash is stored.
 - **Slows down guessing.** Five wrong passwords from one address in 15 minutes lock that address out for a while.
 - **Admin stays private.** Every admin page and API needs a session. Admin pages are never indexed or cached, and no page can be shown inside another site.
-- **Visitor counts without tracking.** A visitor is counted once per day from a hash of the IP and browser, kept for that day only. No cookies, no analytics service. Bots and your own visits aren't counted.
+- **Visitor counts without tracking.** A visitor is counted once per day from a hash of the IP and browser, kept for that day only, together with the app, site or short link they came from. A short link leaves only its own name in a cookie for 10 minutes. No analytics service. Bots and your own visits aren't counted.
 - **Safe uploads.** File types and sizes are checked on the server, PDFs by their content, and uploaded SVGs are served in a sandbox.
 - **No secrets in the repo.** Settings come from environment variables; see [`.env.example`](.env.example).
 
@@ -207,6 +209,7 @@ Everything is set with environment variables. See [`.env.example`](.env.example)
 | `PORT` | No | `3000` | Port for `node build` |
 | `ADDRESS_HEADER` | Behind a proxy | | `X-Forwarded-For` on Azure, so visitor counts and sign-in limits see the real address |
 | `XFF_DEPTH` | Behind a proxy | | `1` on Azure |
+| `TIME_ZONE` | No | `UTC` | Visits are counted per day in this time zone, e.g. `Asia/Makassar` |
 
 `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only read when no admin exists yet. After that, change them in **Admin > Settings > Account**. Changing the password signs out every other device.
 
