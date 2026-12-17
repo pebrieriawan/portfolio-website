@@ -15,4 +15,4 @@
 	stroke-linejoin="round"
 	aria-hidden="true"
 	{...rest}
-><path d="m11 7 6 6" /><path d="m13.5 9.5-8.2 8.2V20h2.3l8.2-8.2" /><path d="m14 8 2.6-2.6a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L17 11" /></svg>
+><path d="M11 7l6 6" /><path d="M4 16 15.7 4.3q.7-.7 1.4 0l2.6 2.6q.7.7 0 1.4L8 20H4z" /></svg>

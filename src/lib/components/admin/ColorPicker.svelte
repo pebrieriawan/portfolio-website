@@ -196,7 +196,7 @@
 		</label>
 		{#if canPick}
 			<Button iconOnly aria-label="Pick a color from the screen" title="Pick a color from the screen" onclick={eyedrop}>
-				<Eyedropper size={18} />
+				<Eyedropper size={16} />
 			</Button>
 		{/if}
 	</div>
