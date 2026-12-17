@@ -9,12 +9,11 @@
 	import GripVertical from '#lib/components/icons/Grip.svelte';
 	import Github from '#lib/components/icons/Github.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
-	import DangerIcon from '#lib/components/admin/DangerIcon.svelte';
+	import DeleteProjectDialog from '#lib/components/admin/DeleteProjectDialog.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
-	import Modal from '#lib/components/ui/Modal.svelte';
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 	import { Sortable } from '#lib/sortable.svelte.ts';
 	import { api } from '#lib/actions.ts';
@@ -133,20 +132,7 @@
 {/if}
 
 {#if toDelete}
-	<Modal
-		title="Delete this project?"
-		description="{toDelete.title} will be removed from your site and from this list. This can't be undone."
-		onclose={() => (toDelete = null)}
-	>
-		{#snippet icon()}<DangerIcon />{/snippet}
-		<p class="hint t-small">Want to keep it for later? Set it to Hidden instead.</p>
-		{#snippet footer()}
-			<Button onclick={() => (toDelete = null)}>Cancel</Button>
-			<Button variant="danger" loading={deleting} onclick={confirmDelete}>
-				{#if !deleting}<Trash size={16} />{/if} Delete project
-			</Button>
-		{/snippet}
-	</Modal>
+	<DeleteProjectDialog project={toDelete} {deleting} onconfirm={confirmDelete} onclose={() => (toDelete = null)} />
 {/if}
 
 <style>
@@ -253,12 +239,6 @@
 	.empty {
 		padding: 32px 20px;
 		text-align: center;
-	}
-	.hint {
-		padding: 10px 12px;
-		border-radius: 8px;
-		background: var(--bg-subtle);
-		color: var(--text-secondary);
 	}
 	@media (max-width: 760px) {
 		.thead {
