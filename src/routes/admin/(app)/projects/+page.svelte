@@ -110,7 +110,7 @@
 							<StatusBadge>Hidden</StatusBadge>
 						{/if}
 					</div>
-					<div class="c-date t-small secondary" role="cell">{formatDate(p.updatedAt)}</div>
+					<div class="c-date t-small secondary" role="cell">{formatDate(p.updatedAt, data.timeZone)}</div>
 					<div class="c-act" role="cell">
 						<Tooltip text="Edit">
 							<Button size="sm" variant="ghost" iconOnly href="/admin/projects/{p.id}" aria-label="Edit {p.title}">

@@ -144,7 +144,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Settings
 
-**Your site, your colors.** Site title and description, the logo text and footer, sign-in email and password, the default theme, one of eight accent colors or your own from the color picker, and which sections show on the home page.
+**Your site, your colors.** Site title and description, the logo text and footer, sign-in email and password, the default theme, one of eight accent colors or your own from the color picker, which sections show on the home page, and the time zone for dates and the visits chart.
 
 <table align="center">
   <tr>
@@ -209,7 +209,6 @@ Everything is set with environment variables. See [`.env.example`](.env.example)
 | `PORT` | No | `3000` | Port for `node build` |
 | `ADDRESS_HEADER` | Behind a proxy | | `X-Forwarded-For` on Azure, so visitor counts and sign-in limits see the real address |
 | `XFF_DEPTH` | Behind a proxy | | `1` on Azure |
-| `TIME_ZONE` | No | `UTC` | Visits are counted per day in this time zone, e.g. `Asia/Makassar` |
 
 `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only read when no admin exists yet. After that, change them in **Admin > Settings > Account**. Changing the password signs out every other device.
 

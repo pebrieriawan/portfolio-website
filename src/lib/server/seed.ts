@@ -18,7 +18,8 @@ export const defaultSettings: Settings = {
 			'Pebri Eriawan is a programmer from Bali, Indonesia, building modern web apps, small tools, and fun side projects.',
 		logoText: 'PE',
 		copyrightName: 'Pebri Eriawan',
-		footerNote: 'Made in Bali, Indonesia'
+		footerNote: 'Made in Bali, Indonesia',
+		timeZone: 'Asia/Makassar'
 	},
 	theme: {
 		defaultMode: 'system',

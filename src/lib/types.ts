@@ -16,6 +16,8 @@ export interface SiteSettings {
 	logoText: string;
 	copyrightName: string;
 	footerNote: string;
+	/** IANA time zone for dates in the dashboard and for counting visits per day. */
+	timeZone: string;
 }
 
 export interface ThemeSettings {

@@ -1,17 +1,14 @@
 import { createHash } from 'node:crypto';
 import { db } from './db';
-import { env } from './env';
+import { getSettings } from './settings';
+import { dayIn } from '#lib/timezones.ts';
 import { MAIN_APPS } from '#lib/sources.ts';
 
 type Counter = 'visitors' | 'cv_downloads';
 
-/** The date (YYYY-MM-DD) in the site's time zone. */
-export function today(date = new Date()): string {
-	try {
-		return new Intl.DateTimeFormat('en-CA', { timeZone: env.timeZone }).format(date);
-	} catch {
-		return date.toISOString().slice(0, 10);
-	}
+/** The date (YYYY-MM-DD) in the time zone set in Settings. */
+export async function today(date = new Date()): Promise<string> {
+	return dayIn((await getSettings()).site.timeZone, date);
 }
 
 export async function getStats(): Promise<{
@@ -35,7 +32,7 @@ export async function bump(key: Counter) {
 			},
 			{
 				sql: 'INSERT INTO daily_stats (day, key, value) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET value = value + 1',
-				args: [today(), key]
+				args: [await today(), key]
 			}
 		],
 		'write'
@@ -47,7 +44,7 @@ export async function bump(key: Counter) {
  * IP address and browser is kept, and only for the current day.
  */
 export async function countVisit(ip: string, userAgent: string, source: string) {
-	const day = today();
+	const day = await today();
 	const hash = createHash('sha256').update(`${day}|${ip}|${userAgent}`).digest('hex').slice(0, 32);
 	const c = await db();
 	const res = await c.execute({
@@ -169,9 +166,10 @@ export interface DayCount {
 export async function dailyCounts(days = 30): Promise<DayCount[]> {
 	const list: DayCount[] = [];
 	const now = Date.now();
+	const tz = (await getSettings()).site.timeZone;
 	for (let i = days - 1; i >= 0; i--) {
 		list.push({
-			day: today(new Date(now - i * 86_400_000)),
+			day: dayIn(tz, new Date(now - i * 86_400_000)),
 			visitors: 0,
 			cvDownloads: 0
 		});

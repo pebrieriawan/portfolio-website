@@ -10,6 +10,7 @@
 	import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
 	import { api } from '#lib/actions.ts';
 	import { formatDate } from '#lib/format.ts';
+	import { page } from '$app/state';
 
 	interface Repo {
 		id: number;
@@ -127,7 +128,7 @@
 								<span class="muted">None</span>
 							{/if}
 						</span>
-						<span class="t-small secondary">{formatDate(r.updatedAt)}</span>
+						<span class="t-small secondary">{formatDate(r.updatedAt, page.data.timeZone)}</span>
 					</label>
 				{/each}
 			{/if}

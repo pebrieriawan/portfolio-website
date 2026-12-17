@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { getSettings, saveSettings } from '#lib/server/settings.ts';
 import { endOtherSessions, getAdmin, setAdminEmail, setAdminPassword, verifyPassword } from '#lib/server/auth.ts';
 import { HEX } from '#lib/accent.ts';
+import { isZone } from '#lib/timezones.ts';
 import type { Accent, SectionSettings, SiteSettings, ThemeMode, ThemeSettings } from '#lib/types.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,7 +26,8 @@ export const actions = {
 			description: get('description'),
 			logoText: get('logoText'),
 			copyrightName: get('copyrightName'),
-			footerNote: get('footerNote')
+			footerNote: get('footerNote'),
+			timeZone: get('timeZone')
 		};
 		const mode = get('defaultMode') as ThemeMode;
 		const accent = get('accent') as Accent;
@@ -53,6 +55,7 @@ export const actions = {
 		else if (site.logoText.length > 6) errors.logoText = 'Keep it to 6 characters or fewer.';
 		if (!site.copyrightName) errors.copyrightName = 'Add the name for the footer.';
 		if (site.footerNote.length > 80) errors.footerNote = 'Keep it to 80 characters or fewer.';
+		if (!isZone(site.timeZone)) errors.timeZone = 'Pick a time zone from the list.';
 		if (!EMAIL.test(email)) errors.email = 'Enter a valid email address.';
 		if (Object.keys(errors).length) return fail(400, { errors });
 

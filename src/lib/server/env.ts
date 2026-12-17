@@ -32,9 +32,5 @@ export const env = {
 	},
 	get githubToken() {
 		return read('GITHUB_TOKEN');
-	},
-	/** The time zone used to split visits into days, like Asia/Makassar. */
-	get timeZone() {
-		return read('TIME_ZONE') ?? 'UTC';
 	}
 };

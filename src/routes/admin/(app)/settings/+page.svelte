@@ -17,6 +17,7 @@
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { toast } from '#lib/toast.svelte.ts';
 	import ColorPicker from '#lib/components/admin/ColorPicker.svelte';
+	import TimeZoneSelect from '#lib/components/admin/TimeZoneSelect.svelte';
 	import { applyAccent, contrast, toRgb } from '#lib/accent.ts';
 	import type { Accent, ThemeMode } from '#lib/types.ts';
 
@@ -256,6 +257,10 @@
 					<Toggle label="Find me on" name="findMe" bind:checked={values.sections.findMe} />
 					<Toggle label="Contact" name="contact" bind:checked={values.sections.contact} />
 				</div>
+			</Card>
+
+			<Card title="Date and time" description="Dates on your site and in the dashboard.">
+				<TimeZoneSelect label="Time zone" name="timeZone" bind:value={values.site.timeZone} error={errors.timeZone} />
 			</Card>
 		</div>
 	</div>
