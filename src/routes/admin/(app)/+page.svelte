@@ -16,6 +16,7 @@
 	import TrackingLinksModal from '#lib/components/admin/TrackingLinksModal.svelte';
 	import { page } from '$app/state';
 	import { formatDate, formatNumber } from '#lib/format.ts';
+	import { clockIn, greeting } from '#lib/timezones.ts';
 
 	let { data } = $props();
 	const firstName = $derived(data.profile.fullName.split(' ')[0]);
@@ -48,9 +49,34 @@
 	}
 
 	let tracking = $state(false);
+
+	// The clock follows the time zone in Settings and ticks over on each new minute.
+	let now = $state(new Date());
+	const clock = $derived(clockIn(data.timeZone, now));
+	$effect(() => {
+		let timer: ReturnType<typeof setTimeout>;
+		const tick = () => {
+			now = new Date();
+			timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
+		};
+		tick();
+		const wake = () => document.visibilityState === 'visible' && (now = new Date());
+		document.addEventListener('visibilitychange', wake);
+		return () => {
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', wake);
+		};
+	});
 </script>
 
-<PageHeader title="Welcome back, {firstName}" subtitle="Here is how your site looks today." />
+<PageHeader title="{greeting(clock.hour)}, {firstName}" subtitle="Here is how your site looks today.">
+	{#snippet actions()}
+		<div class="clock">
+			<time class="clock-time" datetime={now.toISOString()}>{clock.time}<span class="zone">{clock.zone}</span></time>
+			<span class="clock-date t-small secondary">{clock.date}</span>
+		</div>
+	{/snippet}
+</PageHeader>
 
 <div class="stats">
 	{#each stats as stat (stat.label)}
@@ -156,6 +182,27 @@
 {/if}
 
 <style>
+	.clock {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 2px;
+		text-align: right;
+	}
+	.clock-time {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+		font-size: 20px;
+		font-weight: 600;
+		line-height: 1.4;
+		font-variant-numeric: tabular-nums;
+	}
+	.zone {
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--text-muted);
+	}
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
