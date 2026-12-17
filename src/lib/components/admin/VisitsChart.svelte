@@ -68,8 +68,12 @@
 		</div>
 	</div>
 	<div class="x" aria-hidden="true">
-		{#each labels as l (l.i)}
-			<span style:left="{((l.i + 0.5) / days.length) * 100}%">{l.text}</span>
+		{#each labels as l, n (l.i)}
+			<span
+				class:first={n === 0}
+				class:last={n === labels.length - 1 && n > 0}
+				style:left="{((l.i + 0.5) / days.length) * 100}%">{l.text}</span
+			>
 		{/each}
 	</div>
 </div>
@@ -186,6 +190,16 @@
 		top: 0;
 		transform: translateX(-50%);
 		white-space: nowrap;
+	}
+	/* The end labels stay inside the chart instead of hanging past its edges. */
+	.x span.first {
+		left: 0 !important;
+		transform: none;
+	}
+	.x span.last {
+		left: auto !important;
+		right: 0;
+		transform: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.bar {
