@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import Pipette from '@lucide/svelte/icons/pipette';
+	import Eyedropper from '#lib/components/icons/Eyedropper.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import { HEX, hexToHsv, hsvToHex } from '#lib/accent.ts';
 
@@ -196,7 +196,7 @@
 		</label>
 		{#if canPick}
 			<Button iconOnly aria-label="Pick a color from the screen" title="Pick a color from the screen" onclick={eyedrop}>
-				<Pipette size={16} strokeWidth={2.4} />
+				<Eyedropper size={18} />
 			</Button>
 		{/if}
 	</div>
