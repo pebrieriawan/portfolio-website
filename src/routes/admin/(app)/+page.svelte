@@ -236,7 +236,8 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+		/* Side column stays at the Figma width (360px) on wide screens. */
+		grid-template-columns: minmax(0, 1fr) min(360px, 36%);
 		gap: 16px;
 		align-items: start;
 	}
