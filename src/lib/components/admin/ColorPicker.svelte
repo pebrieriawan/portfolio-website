@@ -195,9 +195,15 @@
 			/>
 		</label>
 		{#if canPick}
-			<Button iconOnly aria-label="Pick a color from the screen" title="Pick a color from the screen" onclick={eyedrop}>
+			<button
+				type="button"
+				class="eyedrop"
+				aria-label="Pick a color from the screen"
+				title="Pick a color from the screen"
+				onclick={eyedrop}
+			>
 				<Eyedropper size={16} />
-			</Button>
+			</button>
 		{/if}
 	</div>
 	{#if hexError}<span class="t-caption error">Use a HEX color like #0D9488.</span>{/if}
@@ -262,9 +268,9 @@
 	.hue {
 		appearance: none;
 		width: 100%;
-		height: 10px;
-		margin: 4px 0;
-		border-radius: 999px;
+		height: 12px;
+		margin: 0;
+		border-radius: 6px;
 		background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
 		cursor: pointer;
 	}
@@ -317,16 +323,39 @@
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-size: 14px;
+		font-size: 13px;
 		text-transform: uppercase;
 		outline: none;
 	}
 	.dot {
 		flex: none;
-		width: 14px;
-		height: 14px;
+		width: 16px;
+		height: 16px;
 		border: 1px solid var(--border-default);
 		border-radius: 50%;
+	}
+	/* Matches the Figma eyedropper button: 36px square, surface fill, thin border. */
+	.eyedrop {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: 1px solid var(--border-default);
+		border-radius: 8px;
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		cursor: pointer;
+		transition: border-color 0.15s ease;
+	}
+	.eyedrop:hover {
+		border-color: var(--border-strong);
+	}
+	.eyedrop:focus-visible {
+		outline: 2px solid var(--text-primary);
+		outline-offset: 2px;
 	}
 	.error {
 		margin-top: -4px;
