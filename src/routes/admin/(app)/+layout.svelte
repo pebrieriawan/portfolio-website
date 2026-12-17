@@ -99,7 +99,7 @@
 		flex-direction: column;
 		gap: 24px;
 		width: 100%;
-		max-width: 1200px;
+		/* Same side padding as the top bar, so both edges line up. */
 		padding: 28px 32px 32px;
 	}
 	.drawer-scrim {
