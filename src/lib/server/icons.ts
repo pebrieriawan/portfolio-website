@@ -3,14 +3,46 @@ import type { IconifyJSON } from '@iconify/types';
 import logosJson from '@iconify-json/logos/icons.json' with { type: 'json' };
 import flatColorJson from '@iconify-json/flat-color-icons/icons.json' with { type: 'json' };
 
+const letter = (bg: string, ch: string) =>
+	`<rect width="24" height="24" rx="5" fill="${bg}"/><text x="12" y="16.5" fill="#fff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">${ch}</text>`;
+const stroke = (d: string) =>
+	`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+
+/** A few marks the two sets don't have: tracking link sources and plain glyphs. */
+const appJson: IconifyJSON = {
+	prefix: 'app',
+	width: 24,
+	height: 24,
+	icons: {
+		'file-text': {
+			body: stroke(
+				'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8m8 4H8m8 4H8"/>'
+			)
+		},
+		link: {
+			body: stroke(
+				'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+			)
+		},
+		glints: { body: letter('#ec272b', 'g') },
+		jobstreet: { body: letter('#0d3880', 'j') },
+		kalibrr: { body: letter('#1f5bd7', 'k') },
+		kaggle: {
+			body: '<g fill="#20beff"><path d="M6 2h3.3v20H6z"/><path d="m9.4 12.6 7.2-8.1h4.2l-7.4 8.3z"/><path d="m13.2 11.7 7.8 10.3h-4.2l-6.9-9.1z"/></g>'
+		}
+	}
+};
+
 /**
  * Icons come from two open-source Iconify sets, the same ones used in the
  * Figma design: SVG Logos ("logos:") for tech badges and social links, and
  * Flat Color Icons ("fc:") for project icons. Uploads use "file:<id>".
+ * Tracking link sources the sets don't have use "app:".
  */
 const sets: Record<string, IconifyJSON> = {
 	logos: logosJson as IconifyJSON,
-	fc: flatColorJson as IconifyJSON
+	fc: flatColorJson as IconifyJSON,
+	app: appJson
 };
 
 export type IconSet = 'logos' | 'fc';

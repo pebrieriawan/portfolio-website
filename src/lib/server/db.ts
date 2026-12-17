@@ -64,6 +64,25 @@ const schema = [
 		day TEXT NOT NULL,
 		hash TEXT NOT NULL,
 		PRIMARY KEY (day, hash)
+	)`,
+	`CREATE TABLE IF NOT EXISTS daily_stats (
+		day TEXT NOT NULL,
+		key TEXT NOT NULL,
+		value INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (day, key)
+	)`,
+	`CREATE TABLE IF NOT EXISTS visit_sources (
+		day TEXT NOT NULL,
+		source TEXT NOT NULL,
+		count INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (day, source)
+	)`,
+	`CREATE TABLE IF NOT EXISTS short_links (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		slug TEXT NOT NULL UNIQUE,
+		name TEXT NOT NULL,
+		icon TEXT NOT NULL,
+		created_at TEXT NOT NULL
 	)`
 ];
 

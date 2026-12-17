@@ -28,7 +28,7 @@
 			</Button>
 		{/if}
 		{#if hasCv}
-			<Button variant="secondary" href="/cv" download onclick={() => toast('Downloading CV', 'info')}>
+			<Button variant="secondary" href="/cv.pdf" download onclick={() => toast('Downloading CV', 'info')}>
 				<FileText size={16} /> Download CV
 			</Button>
 		{/if}
