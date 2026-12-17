@@ -65,7 +65,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Overview
 
-**Where things stand.** Visitors and CV downloads over the last 30 days, where visits came from, how many projects, badges and links are on the site, the latest projects and quick actions.
+**Where things stand.** Visitors and CV downloads over the last 7 days, 30 days or 12 months, where visits came from, and how many projects, badges and links are on the site.
 
 **Tracking links.** *Get link* on Top sources gives you the main link and short links like `/cv` or `/wa`, each with a QR code. Visits from Instagram, TikTok, LinkedIn, Facebook, X, Threads, YouTube and GitHub are recognized on the main link, and other sites by name. Short links are for places that hide where visitors come from, like WhatsApp, your CV and job sites. Visits with no sign of where they came from count as Direct. The CV download itself is at `/cv.pdf`.
 
