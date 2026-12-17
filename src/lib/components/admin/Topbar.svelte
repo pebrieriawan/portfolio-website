@@ -5,9 +5,12 @@
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 
 	let { crumbs, onmenu }: { crumbs: { label: string; href?: string }[]; onmenu: () => void } = $props();
+	let scrollY = $state(0);
 </script>
 
-<header class="topbar">
+<svelte:window bind:scrollY />
+
+<header class="topbar" class:scrolled={scrollY > 0}>
 	<div class="left">
 		<button class="menu" type="button" aria-label="Open menu" onclick={onmenu}><Menu size={20} /></button>
 		<nav aria-label="Breadcrumb">
@@ -43,6 +46,14 @@
 		border-bottom: 1px solid var(--border-default);
 		background: var(--bg-surface);
 		flex: none;
+		/* Stays at the top while the page scrolls under it. */
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		transition: box-shadow 0.2s ease;
+	}
+	.topbar.scrolled {
+		box-shadow: 0 4px 12px rgb(0 0 0 / 6%);
 	}
 	.left,
 	.right {
