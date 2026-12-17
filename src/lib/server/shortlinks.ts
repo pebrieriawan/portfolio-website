@@ -45,6 +45,7 @@ export function iconForName(name: string): string {
 	const preset = SHORT_PRESETS.find((p) => slugify(p.name).replace(/-/g, '') === key);
 	if (preset) return preset.icon;
 	for (const ref of [`logos:${key}-icon`, `logos:${key}`]) if (iconExists(ref)) return ref;
+	if (/mail|newsletter/.test(key)) return 'app:mail';
 	return 'app:link';
 }
 

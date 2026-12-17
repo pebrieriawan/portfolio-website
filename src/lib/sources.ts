@@ -37,7 +37,8 @@ export const SHORT_PRESETS: ShortPreset[] = [
 	{ slug: 'glints', name: 'Glints', icon: 'app:glints' },
 	{ slug: 'jobstreet', name: 'JobStreet', icon: 'app:jobstreet' },
 	{ slug: 'kalibrr', name: 'Kalibrr', icon: 'app:kalibrr' },
-	{ slug: 'kaggle', name: 'Kaggle', icon: 'app:kaggle' }
+	{ slug: 'kaggle', name: 'Kaggle', icon: 'app:kaggle' },
+	{ slug: 'email', name: 'Email', icon: 'app:mail' }
 ];
 
 export const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?$/;
