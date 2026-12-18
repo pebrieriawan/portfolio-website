@@ -15,7 +15,7 @@ export const PLATFORMS: Platform[] = [
 	{ id: 'devto', name: 'Dev.to', icon: 'logos:dev', prefix: 'https://dev.to/', hint: user },
 	{ id: 'discord', name: 'Discord', icon: 'logos:discord-icon', prefix: 'https://discord.gg/', hint: 'Add your invite code after the last slash.' },
 	{ id: 'dribbble', name: 'Dribbble', icon: 'logos:dribbble-icon', prefix: 'https://dribbble.com/', hint: user },
-	{ id: 'email', name: 'Email', icon: 'logos:google-gmail', prefix: 'mailto:', hint: 'Add your email address after mailto:' },
+	{ id: 'email', name: 'Email', icon: 'logos:google-gmail', prefix: 'mailto:', hint: '' },
 	{ id: 'facebook', name: 'Facebook', icon: 'logos:facebook', prefix: 'https://www.facebook.com/', hint: user },
 	{ id: 'github', name: 'GitHub', icon: 'logos:github-icon', prefix: 'https://github.com/', hint: user },
 	{ id: 'gitlab', name: 'GitLab', icon: 'logos:gitlab', prefix: 'https://gitlab.com/', hint: user },
@@ -63,7 +63,7 @@ export function linkError(url: string, platform: Platform): string | null {
 	if (!value) return 'Add a link.';
 	if (platform.id === 'email') {
 		const address = value.replace(/^mailto:/i, '');
-		return isEmail(address) ? null : 'Enter a valid email address after mailto:';
+		return isEmail(address) ? null : 'Enter a valid email address.';
 	}
 	if (platform.prefix !== 'https://' && value.replace(/\/+$/, '') === platform.prefix.replace(/\/+$/, '')) {
 		return `Add your username after ${platform.prefix.replace(/^https?:\/\/(www\.)?/, '')}`;

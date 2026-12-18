@@ -2,7 +2,6 @@
 	import { fly } from 'svelte/transition';
 	import { untrack } from 'svelte';
 	import ChevronDown from '#lib/components/icons/ChevronDown.svelte';
-	import Search from '#lib/components/icons/Search.svelte';
 	import Check from '#lib/components/icons/Check.svelte';
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Save from '#lib/components/icons/Save.svelte';
@@ -33,31 +32,83 @@
 	let label = $state(untrack(() => link?.label ?? ''));
 	let url = $state(untrack(() => link?.url ?? ''));
 	let open = $state(false);
-	let q = $state('');
+	// What's in the Type field. It shows the chosen platform until you type over it.
+	let text = $state(untrack(() => start?.name ?? ''));
+	let typed = $state(false);
+	let activeIndex = $state(0);
+	let typeInput = $state<HTMLInputElement>();
+	let typeField = $state<HTMLElement>();
 	let tried = $state(false);
 	let serverError = $state<string | null>(null);
 	let saving = $state(false);
 
-	const filtered = $derived(list.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase())));
+	const filtered = $derived(typed ? list.filter((p) => p.name.toLowerCase().includes(text.trim().toLowerCase())) : list);
+	// Custom link always stays at the bottom of the list.
+	const options = $derived([...filtered, custom]);
 	const urlError = $derived(platform && tried ? linkError(url, platform) : null);
 	const labelError = $derived(tried && !label.trim() ? 'Add a label.' : null);
 
-	function choose(p: P) {
-		const prevLabel = platform?.name;
-		platform = p;
-		if (!label || label === prevLabel) label = p.id === 'custom' ? '' : p.name;
-		url = p.prefix;
+	function openList() {
+		if (open) return;
+		open = true;
+		typed = false;
+		activeIndex = Math.max(0, options.findIndex((p) => p.id === platform?.id));
+	}
+
+	function closeList() {
 		open = false;
-		q = '';
-		tried = false;
-		serverError = null;
+		typed = false;
+		text = platform?.name ?? '';
+	}
+
+	function choose(p: P) {
+		if (p.id !== platform?.id) {
+			const prevLabel = platform?.name;
+			platform = p;
+			if (!label || label === prevLabel) label = p.id === 'custom' ? '' : p.name;
+			url = p.prefix;
+			tried = false;
+			serverError = null;
+		}
+		closeList();
 		setTimeout(() => document.getElementById('link-url')?.focus(), 0);
 	}
+
+	function onTypeKeydown(e: KeyboardEvent) {
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			if (!open) return openList();
+			const n = options.length;
+			activeIndex = (activeIndex + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+		} else if (e.key === 'Enter' && open) {
+			e.preventDefault();
+			const p = options[activeIndex];
+			if (p) choose(p);
+		} else if (e.key === 'Escape' && open) {
+			e.preventDefault();
+			e.stopPropagation();
+			closeList();
+		}
+	}
+
+	$effect(() => {
+		if (activeIndex >= options.length) activeIndex = 0;
+	});
+
+	$effect(() => {
+		if (!open) return;
+		const away = (e: PointerEvent) => {
+			if (typeField && !typeField.contains(e.target as Node)) closeList();
+		};
+		document.addEventListener('pointerdown', away);
+		return () => document.removeEventListener('pointerdown', away);
+	});
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
 		if (!platform) {
-			open = true;
+			typeInput?.focus();
+			openList();
 			return;
 		}
 		tried = true;
@@ -81,36 +132,70 @@
 >
 	<form id="link-form" class="form" onsubmit={submit} novalidate>
 		<div class="field">
-			<span class="label" id="type-label">Type</span>
-			<div class="select-wrap">
-				<button
-					type="button"
-					class="select"
-					aria-haspopup="listbox"
-					aria-expanded={open}
-					aria-labelledby="type-label"
-					data-autofocus
-					onclick={() => (open = !open)}
-				>
-					{#if platform}
+			<label class="label" for="link-type">Type</label>
+			<div
+				class="select-wrap"
+				bind:this={typeField}
+				onfocusout={(e) => {
+					if (open && !typeField?.contains(e.relatedTarget as Node)) closeList();
+				}}
+			>
+				<div class="select" class:open>
+					{#if platform && !typed}
 						<Icon icon={platform.icon} svg={platform.iconSvg} size={16} />
-						<span>{platform.name}</span>
-					{:else}
-						<span class="placeholder">Choose a platform</span>
 					{/if}
-					<ChevronDown size={16} class="chev" />
-				</button>
+					<input
+						id="link-type"
+						bind:this={typeInput}
+						bind:value={text}
+						role="combobox"
+						aria-expanded={open}
+						aria-controls="type-list"
+						aria-autocomplete="list"
+						aria-activedescendant={open && options[activeIndex] ? `type-${options[activeIndex].id}` : undefined}
+						placeholder="Choose a platform"
+						autocomplete="off"
+						spellcheck="false"
+						data-autofocus
+						onclick={openList}
+						oninput={() => {
+							typed = true;
+							activeIndex = 0;
+							open = true;
+						}}
+						onkeydown={onTypeKeydown}
+					/>
+					<button
+						type="button"
+						class="chev-btn"
+						tabindex="-1"
+						aria-label={open ? 'Close the list' : 'Show all platforms'}
+						onclick={() => {
+							if (open) closeList();
+							else {
+								typeInput?.focus();
+								openList();
+							}
+						}}
+					>
+						<ChevronDown size={16} class="chev" />
+					</button>
+				</div>
 				{#if open}
 					<div class="dropdown" transition:fly={{ y: -4, duration: 140 }}>
-						<label class="search">
-							<Search size={16} />
-							<!-- svelte-ignore a11y_autofocus -->
-							<input type="search" placeholder="Search platforms" bind:value={q} autofocus aria-label="Search platforms" />
-						</label>
-						<ul class="options" role="listbox" aria-labelledby="type-label">
-							{#each filtered as p (p.id)}
+						<ul class="options" id="type-list" role="listbox" aria-label="Platforms">
+							{#each filtered as p, i (p.id)}
 								<li>
-									<button type="button" role="option" aria-selected={platform?.id === p.id} onclick={() => choose(p)}>
+									<button
+										type="button"
+										role="option"
+										id="type-{p.id}"
+										tabindex="-1"
+										class:active={i === activeIndex}
+										aria-selected={platform?.id === p.id}
+										onclick={() => choose(p)}
+										onpointermove={() => (activeIndex = i)}
+									>
 										<Icon icon={p.icon} svg={p.iconSvg} size={16} />
 										<span>{p.name}</span>
 										{#if platform?.id === p.id}<Check size={16} class="tick" />{/if}
@@ -120,7 +205,17 @@
 								<li class="none t-small muted">No platform matches.</li>
 							{/each}
 						</ul>
-						<button type="button" class="custom" onclick={() => choose(custom)}>
+						<button
+							type="button"
+							role="option"
+							id="type-custom"
+							tabindex="-1"
+							class="custom"
+							class:active={activeIndex === filtered.length}
+							aria-selected={platform?.id === 'custom'}
+							onclick={() => choose(custom)}
+							onpointermove={() => (activeIndex = filtered.length)}
+						>
 							<Icon icon={custom.icon} svg={custom.iconSvg} size={16} />
 							<span>Custom link</span>
 						</button>
@@ -185,20 +280,41 @@
 		border: 1px solid var(--border-default);
 		background: var(--bg-surface);
 		font-size: 13px;
-		text-align: left;
+		cursor: text;
+		transition: border-color 0.15s ease;
 	}
 	.select:hover {
 		border-color: var(--border-strong);
 	}
-	.select[aria-expanded='true'] {
+	.select:focus-within,
+	.select.open {
 		border-color: var(--accent);
 	}
-	.select :global(.chev) {
-		margin-left: auto;
+	.select input {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		border: 0;
+		outline: none;
+		background: transparent;
+		font: inherit;
+		color: var(--text-primary);
+	}
+	.select input::placeholder {
 		color: var(--text-muted);
 	}
-	.placeholder {
+	.chev-btn {
+		display: inline-flex;
+		margin-right: -4px;
+		padding: 4px;
+		border-radius: 6px;
 		color: var(--text-muted);
+	}
+	.chev-btn :global(.chev) {
+		transition: transform 0.15s ease;
+	}
+	.select.open .chev-btn :global(.chev) {
+		transform: rotate(180deg);
 	}
 	.dropdown {
 		position: absolute;
@@ -213,26 +329,6 @@
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
 		box-shadow: var(--shadow-pop);
-	}
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		height: 36px;
-		padding: 0 8px;
-		margin-bottom: 4px;
-		border-radius: 6px;
-		background: var(--bg-subtle);
-		color: var(--text-muted);
-	}
-	.search input {
-		flex: 1;
-		min-width: 0;
-		border: 0;
-		outline: none;
-		background: transparent;
-		font-size: 13px;
-		color: var(--text-primary);
 	}
 	.options {
 		max-height: 220px;
@@ -253,8 +349,8 @@
 		font-size: 13px;
 		text-align: left;
 	}
-	.options button:hover,
-	.custom:hover {
+	.options button.active,
+	.custom.active {
 		background: var(--bg-subtle);
 	}
 	.options :global(.tick) {
