@@ -10,7 +10,8 @@ export async function listSocialLinks(opts: { visibleOnly?: boolean } = {}): Pro
 		platform: String(r.platform),
 		label: String(r.label),
 		url: String(r.url),
-		icon: String(r.icon),
+		// The old blue Custom link icon now shows as the plain chain icon.
+		icon: String(r.icon) === 'fc:link' ? 'app:link' : String(r.icon),
 		visible: Number(r.visible) === 1,
 		position: Number(r.position)
 	}));

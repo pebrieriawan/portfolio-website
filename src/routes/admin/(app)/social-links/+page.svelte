@@ -7,7 +7,6 @@
 	import GripVertical from '#lib/components/icons/Grip.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import LinkModal from '#lib/components/admin/LinkModal.svelte';
-	import LogoSearchModal from '#lib/components/admin/LogoSearchModal.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Toggle from '#lib/components/ui/Toggle.svelte';
@@ -15,6 +14,7 @@
 	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import LinkIcon from '#lib/components/icons/Link.svelte';
 	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import ExternalLink from '#lib/components/icons/ExternalLink.svelte';
 	import Mail from '#lib/components/icons/Mail.svelte';
 	import ArrowRight from '#lib/components/icons/ArrowRight.svelte';
 	import { displayLink } from '#lib/platforms.ts';
@@ -31,7 +31,6 @@
 	// Send email and Get in touch use the first Email entry, so the note goes there.
 	const siteEmailId = $derived(links.find((l) => /^mailto:/i.test(l.url))?.id);
 	const hasEmail = (except?: number) => links.some((l) => l.platform === 'email' && l.id !== except);
-	let iconFor = $state<Link | null>(null);
 	let list = $state<HTMLElement>();
 
 	const sortable = new Sortable<Link>({
@@ -117,15 +116,14 @@
 					>
 						<GripVertical size={16} />
 					</button>
-					<Tooltip text="Change logo">
-						<button type="button" class="tile-btn" aria-label="Change logo for {link.label}" onclick={() => (iconFor = link)}>
-							<IconTile icon={link.icon} svg={link.iconSvg} size={36} iconSize={18} />
-						</button>
-					</Tooltip>
+					<IconTile icon={link.icon} svg={link.iconSvg} size={36} iconSize={18} />
 				</div>
 				<span class="label">{link.label}</span>
 				<div class="url-cell">
-					<span class="url">{displayLink(link.url)}</span>
+					<a class="url" href={link.url} target="_blank" rel="noopener noreferrer">
+						<span class="url-text">{displayLink(link.url)}</span>
+						<ExternalLink size={12} class="url-arrow" />
+					</a>
 					{#if link.id === siteEmailId}
 						<span class="note">
 							<LinkIcon size={12} />Same address for the
@@ -166,7 +164,13 @@
 </div>
 
 {#if adding}
-	<LinkModal platforms={data.platforms} hideEmail={hasEmail()} onsave={add} onclose={() => (adding = false)} />
+	<LinkModal
+		platforms={data.platforms}
+		logoCount={data.logoCount}
+		hideEmail={hasEmail()}
+		onsave={add}
+		onclose={() => (adding = false)}
+	/>
 {/if}
 
 {#if editing}
@@ -174,29 +178,12 @@
 		platforms={data.platforms}
 		link={editing}
 		hideEmail={hasEmail(editing.id)}
+		logoCount={data.logoCount}
 		onsave={save}
 		onclose={() => (editing = null)}
 	/>
 {/if}
 
-{#if iconFor}
-	<LogoSearchModal
-		title="Change logo"
-		count={data.logoCount}
-		actionLabel="Use"
-		initialQuery={iconFor.label}
-		taken={[iconFor.icon]}
-		onpick={async (r) => {
-			const link = iconFor!;
-			if (await patch(link, { icon: r.ref }, 'Logo updated')) {
-				link.icon = r.ref;
-				link.iconSvg = r.svg;
-				iconFor = null;
-			}
-		}}
-		onclose={() => (iconFor = null)}
-	/>
-{/if}
 
 <style>
 	.table-wrap {
@@ -263,16 +250,8 @@
 	.grip:hover {
 		color: var(--text-primary);
 	}
-	.tile-btn {
-		display: inline-flex;
-		border-radius: 6px;
-		transition: transform 0.12s ease;
-	}
-	.tile-btn:hover {
-		transform: translateY(-1px);
-	}
 	.label,
-	.url {
+	.url-text {
 		font-size: 13px;
 		line-height: 1.6;
 		color: var(--text-primary);
@@ -282,6 +261,36 @@
 	}
 	.label {
 		font-weight: 500;
+	}
+	/* Opens the link in a new tab. Hover underlines it and shows a small arrow. */
+	.url {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		align-self: flex-start;
+		max-width: 100%;
+		min-width: 0;
+		border-radius: 4px;
+		color: var(--text-primary);
+	}
+	.url :global(.url-arrow) {
+		flex: none;
+		color: var(--text-muted);
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+	.url:hover .url-text,
+	.url:focus-visible .url-text {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.url:hover :global(.url-arrow),
+	.url:focus-visible :global(.url-arrow) {
+		opacity: 1;
+	}
+	.url:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.note {
 		display: flex;

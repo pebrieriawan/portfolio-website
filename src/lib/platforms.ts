@@ -5,41 +5,37 @@ export interface Platform {
 	icon: string;
 	/** What the link starts with; the user adds their name after it. */
 	prefix: string;
-	hint: string;
 }
 
-const user = 'Add your username after the last slash.';
-
 export const PLATFORMS: Platform[] = [
-	{ id: 'behance', name: 'Behance', icon: 'logos:behance', prefix: 'https://www.behance.net/', hint: user },
-	{ id: 'devto', name: 'Dev.to', icon: 'logos:dev', prefix: 'https://dev.to/', hint: user },
-	{ id: 'discord', name: 'Discord', icon: 'logos:discord-icon', prefix: 'https://discord.gg/', hint: 'Add your invite code after the last slash.' },
-	{ id: 'dribbble', name: 'Dribbble', icon: 'logos:dribbble-icon', prefix: 'https://dribbble.com/', hint: user },
-	{ id: 'email', name: 'Email', icon: 'logos:google-gmail', prefix: 'mailto:', hint: '' },
-	{ id: 'facebook', name: 'Facebook', icon: 'logos:facebook', prefix: 'https://www.facebook.com/', hint: user },
-	{ id: 'github', name: 'GitHub', icon: 'logos:github-icon', prefix: 'https://github.com/', hint: user },
-	{ id: 'gitlab', name: 'GitLab', icon: 'logos:gitlab', prefix: 'https://gitlab.com/', hint: user },
-	{ id: 'instagram', name: 'Instagram', icon: 'logos:instagram-icon', prefix: 'https://www.instagram.com/', hint: user },
-	{ id: 'kaggle', name: 'Kaggle', icon: 'fc:bar-chart', prefix: 'https://www.kaggle.com/', hint: user },
-	{ id: 'leetcode', name: 'LeetCode', icon: 'fc:command-line', prefix: 'https://leetcode.com/u/', hint: user },
-	{ id: 'linkedin', name: 'LinkedIn', icon: 'logos:linkedin-icon', prefix: 'https://www.linkedin.com/in/', hint: user },
-	{ id: 'medium', name: 'Medium', icon: 'logos:medium-icon', prefix: 'https://medium.com/@', hint: 'Add your username after the @.' },
-	{ id: 'stackoverflow', name: 'Stack Overflow', icon: 'logos:stackoverflow-icon', prefix: 'https://stackoverflow.com/users/', hint: 'Add your user ID after the last slash.' },
-	{ id: 'telegram', name: 'Telegram', icon: 'logos:telegram', prefix: 'https://t.me/', hint: user },
-	{ id: 'threads', name: 'Threads', icon: 'logos:threads', prefix: 'https://www.threads.net/@', hint: 'Add your username after the @.' },
-	{ id: 'tiktok', name: 'TikTok', icon: 'logos:tiktok-icon', prefix: 'https://www.tiktok.com/@', hint: 'Add your username after the @.' },
-	{ id: 'whatsapp', name: 'WhatsApp', icon: 'logos:whatsapp-icon', prefix: 'https://wa.me/', hint: 'Add your number with the country code after the last slash.' },
-	{ id: 'x', name: 'X', icon: 'logos:x', prefix: 'https://x.com/', hint: user },
-	{ id: 'youtube', name: 'YouTube', icon: 'logos:youtube-icon', prefix: 'https://www.youtube.com/@', hint: 'Add your handle after the @.' },
-	{ id: 'website', name: 'Website', icon: 'fc:globe', prefix: 'https://', hint: 'Paste the full link, starting with https://' }
+	{ id: 'behance', name: 'Behance', icon: 'logos:behance', prefix: 'https://www.behance.net/' },
+	{ id: 'devto', name: 'Dev.to', icon: 'logos:dev', prefix: 'https://dev.to/' },
+	{ id: 'discord', name: 'Discord', icon: 'logos:discord-icon', prefix: 'https://discord.gg/' },
+	{ id: 'dribbble', name: 'Dribbble', icon: 'logos:dribbble-icon', prefix: 'https://dribbble.com/' },
+	{ id: 'email', name: 'Email', icon: 'logos:google-gmail', prefix: 'mailto:' },
+	{ id: 'facebook', name: 'Facebook', icon: 'logos:facebook', prefix: 'https://www.facebook.com/' },
+	{ id: 'github', name: 'GitHub', icon: 'logos:github-icon', prefix: 'https://github.com/' },
+	{ id: 'gitlab', name: 'GitLab', icon: 'logos:gitlab', prefix: 'https://gitlab.com/' },
+	{ id: 'instagram', name: 'Instagram', icon: 'logos:instagram-icon', prefix: 'https://www.instagram.com/' },
+	{ id: 'kaggle', name: 'Kaggle', icon: 'fc:bar-chart', prefix: 'https://www.kaggle.com/' },
+	{ id: 'leetcode', name: 'LeetCode', icon: 'fc:command-line', prefix: 'https://leetcode.com/u/' },
+	{ id: 'linkedin', name: 'LinkedIn', icon: 'logos:linkedin-icon', prefix: 'https://www.linkedin.com/in/' },
+	{ id: 'medium', name: 'Medium', icon: 'logos:medium-icon', prefix: 'https://medium.com/@' },
+	{ id: 'stackoverflow', name: 'Stack Overflow', icon: 'logos:stackoverflow-icon', prefix: 'https://stackoverflow.com/users/' },
+	{ id: 'telegram', name: 'Telegram', icon: 'logos:telegram', prefix: 'https://t.me/' },
+	{ id: 'threads', name: 'Threads', icon: 'logos:threads', prefix: 'https://www.threads.net/@' },
+	{ id: 'tiktok', name: 'TikTok', icon: 'logos:tiktok-icon', prefix: 'https://www.tiktok.com/@' },
+	{ id: 'whatsapp', name: 'WhatsApp', icon: 'logos:whatsapp-icon', prefix: 'https://wa.me/' },
+	{ id: 'x', name: 'X', icon: 'logos:x', prefix: 'https://x.com/' },
+	{ id: 'youtube', name: 'YouTube', icon: 'logos:youtube-icon', prefix: 'https://www.youtube.com/@' },
+	{ id: 'website', name: 'Website', icon: 'fc:globe', prefix: 'https://' }
 ];
 
 export const CUSTOM: Platform = {
 	id: 'custom',
 	name: 'Custom link',
-	icon: 'fc:link',
-	prefix: 'https://',
-	hint: 'Paste the full link, starting with https://'
+	icon: 'app:link',
+	prefix: 'https://'
 };
 
 export function platformById(id: string) {

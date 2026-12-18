@@ -6,6 +6,7 @@
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Save from '#lib/components/icons/Save.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import LogoSearchModal from '#lib/components/admin/LogoSearchModal.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -15,14 +16,16 @@
 	interface Props {
 		platforms: P[];
 		/** The link being edited. Leave out to add a new one. */
-		link?: { platform: string; label: string; url: string };
+		link?: { platform: string; label: string; url: string; icon: string; iconSvg: string | null };
+		/** How many logos the icon picker can search. */
+		logoCount: number;
 		/** Hide the Email type, because there already is an Email link. */
 		hideEmail?: boolean;
 		/** icon is only sent when adding, or when the type changed. */
 		onsave: (link: { platform: string; label: string; url: string; icon?: string }) => Promise<string | null>;
 		onclose: () => void;
 	}
-	let { platforms, link, hideEmail = false, onsave, onclose }: Props = $props();
+	let { platforms, link, logoCount, hideEmail = false, onsave, onclose }: Props = $props();
 
 	const list = $derived(platforms.filter((p) => p.id !== 'custom' && !(hideEmail && p.id === 'email')));
 	const custom = $derived(platforms.find((p) => p.id === 'custom')!);
@@ -31,6 +34,17 @@
 	let platform = $state<P | null>(start);
 	let label = $state(untrack(() => link?.label ?? ''));
 	let url = $state(untrack(() => link?.url ?? ''));
+	// Only Custom link lets you pick its icon; other types use their own logo.
+	let icon = $state(untrack(() => link?.icon ?? ''));
+	let iconSvg = $state<string | null>(untrack(() => link?.iconSvg ?? null));
+	let iconName = $state(untrack(() => nameOf(link?.icon ?? '')));
+	let picking = $state(false);
+
+	/** "logos:github-icon" -> "Github", "app:link" -> "Link". */
+	function nameOf(ref: string) {
+		const name = (ref.split(':')[1] ?? '').replace(/-icon$/, '').replace(/-/g, ' ');
+		return name.charAt(0).toUpperCase() + name.slice(1);
+	}
 	let open = $state(false);
 	// What's in the Type field. It shows the chosen platform until you type over it.
 	let text = $state(untrack(() => start?.name ?? ''));
@@ -67,6 +81,9 @@
 			platform = p;
 			if (!label || label === prevLabel) label = p.id === 'custom' ? '' : p.name;
 			url = p.prefix;
+			icon = p.icon;
+			iconSvg = p.iconSvg;
+			iconName = nameOf(p.icon);
 			tried = false;
 			serverError = null;
 		}
@@ -115,11 +132,12 @@
 		if (urlError || labelError) return;
 		saving = true;
 		const changedType = !link || platform.id !== start?.id;
+		const sendIcon = platform.id === 'custom' ? changedType || icon !== link?.icon : changedType;
 		serverError = await onsave({
 			platform: platform.id,
 			label: label.trim(),
 			url: url.trim(),
-			...(changedType ? { icon: platform.icon } : {})
+			...(sendIcon ? { icon: platform.id === 'custom' ? icon : platform.icon } : {})
 		});
 		saving = false;
 	}
@@ -224,6 +242,18 @@
 			</div>
 		</div>
 
+		{#if platform?.id === 'custom'}
+			<div class="field">
+				<span class="label" id="icon-label">Icon</span>
+				<button type="button" class="select icon-pick" aria-labelledby="icon-label" onclick={() => (picking = true)}>
+					<Icon {icon} svg={iconSvg} size={16} />
+					<span class="icon-name">{iconName}</span>
+					<ChevronDown size={16} class="chev" />
+				</button>
+				<span class="t-caption muted">Only for Custom link. Other types use their own logo.</span>
+			</div>
+		{/if}
+
 		{#if platform}
 			<TextField label="Label" bind:value={label} error={labelError} placeholder="Shown on the button" />
 			<TextField
@@ -232,7 +262,6 @@
 				type={platform.id === 'email' ? 'text' : 'url'}
 				bind:value={url}
 				error={urlError ?? serverError}
-				helper={platform.hint}
 				oninput={() => (serverError = null)}
 			/>
 		{/if}
@@ -249,6 +278,23 @@
 		</Button>
 	{/snippet}
 </Modal>
+
+{#if picking}
+	<LogoSearchModal
+		title="Choose an icon"
+		count={logoCount}
+		actionLabel="Use"
+		initialQuery={label}
+		taken={[icon]}
+		onpick={(r) => {
+			icon = r.ref;
+			iconSvg = r.svg;
+			iconName = r.label;
+			picking = false;
+		}}
+		onclose={() => (picking = false)}
+	/>
+{/if}
 
 <style>
 	.form {
@@ -302,6 +348,21 @@
 	}
 	.select input::placeholder {
 		color: var(--text-muted);
+	}
+	.icon-pick {
+		cursor: pointer;
+		text-align: left;
+	}
+	.icon-pick :global(.chev) {
+		margin-left: auto;
+		color: var(--text-muted);
+	}
+	.icon-name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.chev-btn {
 		display: inline-flex;
