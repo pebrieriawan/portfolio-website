@@ -6,7 +6,6 @@
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Save from '#lib/components/icons/Save.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
-	import LogoSearchModal from '#lib/components/admin/LogoSearchModal.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -17,15 +16,13 @@
 		platforms: P[];
 		/** The link being edited. Leave out to add a new one. */
 		link?: { platform: string; label: string; url: string; icon: string; iconSvg: string | null };
-		/** How many logos the icon picker can search. */
-		logoCount: number;
 		/** Hide the Email type, because there already is an Email link. */
 		hideEmail?: boolean;
 		/** icon is only sent when adding, or when the type changed. */
 		onsave: (link: { platform: string; label: string; url: string; icon?: string }) => Promise<string | null>;
 		onclose: () => void;
 	}
-	let { platforms, link, logoCount, hideEmail = false, onsave, onclose }: Props = $props();
+	let { platforms, link, hideEmail = false, onsave, onclose }: Props = $props();
 
 	const list = $derived(platforms.filter((p) => p.id !== 'custom' && !(hideEmail && p.id === 'email')));
 	const custom = $derived(platforms.find((p) => p.id === 'custom')!);
@@ -38,8 +35,20 @@
 	let icon = $state(untrack(() => link?.icon ?? ''));
 	let iconSvg = $state<string | null>(untrack(() => link?.iconSvg ?? null));
 	let iconName = $state(untrack(() => nameOf(link?.icon ?? '')));
-	let picking = $state(false);
-
+	// The Icon field works like the Type field: click for the list, type to search SVG Logos.
+	let iconOpen = $state(false);
+	let iconText = $state(untrack(() => nameOf(link?.icon ?? '')));
+	let iconTyped = $state(false);
+	let iconActive = $state(0);
+	let iconInput = $state<HTMLInputElement>();
+	let iconField = $state<HTMLElement>();
+	let found = $state<{ ref: string; label: string; svg: string | null }[]>([]);
+	let searching = $state(false);
+	// Before you type, the list shows the platform logos; the plain Link icon is always last.
+	const iconOptions = $derived(
+		iconTyped ? found : list.map((p) => ({ ref: p.icon, label: p.name, svg: p.iconSvg }))
+	);
+	const iconAll = $derived([...iconOptions, { ref: custom.icon, label: 'Link', svg: custom.iconSvg }]);
 	/** "logos:github-icon" -> "Github", "app:link" -> "Link". */
 	function nameOf(ref: string) {
 		const name = (ref.split(':')[1] ?? '').replace(/-icon$/, '').replace(/-/g, ' ');
@@ -84,6 +93,7 @@
 			icon = p.icon;
 			iconSvg = p.iconSvg;
 			iconName = nameOf(p.icon);
+			iconText = iconName;
 			tried = false;
 			serverError = null;
 		}
@@ -116,6 +126,73 @@
 		if (!open) return;
 		const away = (e: PointerEvent) => {
 			if (typeField && !typeField.contains(e.target as Node)) closeList();
+		};
+		document.addEventListener('pointerdown', away);
+		return () => document.removeEventListener('pointerdown', away);
+	});
+
+	function openIcons() {
+		if (iconOpen) return;
+		iconOpen = true;
+		iconTyped = false;
+		iconActive = Math.max(0, iconAll.findIndex((o) => o.ref === icon));
+	}
+
+	function closeIcons() {
+		iconOpen = false;
+		iconTyped = false;
+		iconText = iconName;
+	}
+
+	function pickIcon(o: { ref: string; label: string; svg: string | null }) {
+		icon = o.ref;
+		iconSvg = o.svg;
+		iconName = o.label;
+		closeIcons();
+	}
+
+	function onIconKeydown(e: KeyboardEvent) {
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			if (!iconOpen) return openIcons();
+			const n = iconAll.length;
+			iconActive = (iconActive + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+		} else if (e.key === 'Enter' && iconOpen) {
+			e.preventDefault();
+			const o = iconAll[iconActive];
+			if (o) pickIcon(o);
+		} else if (e.key === 'Escape' && iconOpen) {
+			e.preventDefault();
+			e.stopPropagation();
+			closeIcons();
+		}
+	}
+
+	let searchTimer: ReturnType<typeof setTimeout>;
+	let searchId = 0;
+	$effect(() => {
+		if (!iconOpen || !iconTyped) return;
+		const query = iconText.trim();
+		clearTimeout(searchTimer);
+		searching = true;
+		searchTimer = setTimeout(async () => {
+			const id = ++searchId;
+			const res = await fetch(`/admin/api/icons?set=logos&limit=30&q=${encodeURIComponent(query)}`);
+			const data = res.ok ? await res.json() : { results: [] };
+			if (id !== searchId) return;
+			found = data.results;
+			searching = false;
+		}, 150);
+	});
+
+	$effect(() => {
+		if (iconActive >= iconAll.length) iconActive = 0;
+	});
+
+	$effect(() => {
+		if (!iconOpen) return;
+		const away = (e: PointerEvent) => {
+			if (iconField && !iconField.contains(e.target as Node)) closeIcons();
 		};
 		document.addEventListener('pointerdown', away);
 		return () => document.removeEventListener('pointerdown', away);
@@ -244,13 +321,96 @@
 
 		{#if platform?.id === 'custom'}
 			<div class="field">
-				<span class="label" id="icon-label">Icon</span>
-				<button type="button" class="select icon-pick" aria-labelledby="icon-label" onclick={() => (picking = true)}>
-					<Icon {icon} svg={iconSvg} size={16} />
-					<span class="icon-name">{iconName}</span>
-					<ChevronDown size={16} class="chev" />
-				</button>
-				<span class="t-caption muted">Only for Custom link. Other types use their own logo.</span>
+				<label class="label" for="link-icon">Icon</label>
+				<div
+					class="select-wrap"
+					bind:this={iconField}
+					onfocusout={(e) => {
+						if (iconOpen && !iconField?.contains(e.relatedTarget as Node)) closeIcons();
+					}}
+				>
+					<div class="select" class:open={iconOpen}>
+						{#if !iconTyped}
+							<Icon {icon} svg={iconSvg} size={16} />
+						{/if}
+						<input
+							id="link-icon"
+							bind:this={iconInput}
+							bind:value={iconText}
+							role="combobox"
+							aria-expanded={iconOpen}
+							aria-controls="icon-list"
+							aria-autocomplete="list"
+							aria-activedescendant={iconOpen && iconAll[iconActive] ? `icon-opt-${iconActive}` : undefined}
+							placeholder="Search logos"
+							autocomplete="off"
+							spellcheck="false"
+							onclick={openIcons}
+							oninput={() => {
+								iconTyped = true;
+								iconActive = 0;
+								iconOpen = true;
+							}}
+							onkeydown={onIconKeydown}
+						/>
+						<button
+							type="button"
+							class="chev-btn"
+							tabindex="-1"
+							aria-label={iconOpen ? 'Close the list' : 'Show logos'}
+							onclick={() => {
+								if (iconOpen) closeIcons();
+								else {
+									iconInput?.focus();
+									openIcons();
+								}
+							}}
+						>
+							<ChevronDown size={16} class="chev" />
+						</button>
+					</div>
+					{#if iconOpen}
+						<div class="dropdown" transition:fly={{ y: -4, duration: 140 }}>
+							<ul class="options" id="icon-list" role="listbox" aria-label="Logos">
+								{#each iconOptions as o, i (o.ref)}
+									<li>
+										<button
+											type="button"
+											role="option"
+											id="icon-opt-{i}"
+											tabindex="-1"
+											class:active={i === iconActive}
+											aria-selected={o.ref === icon}
+											onclick={() => pickIcon(o)}
+											onpointermove={() => (iconActive = i)}
+										>
+											<Icon icon={o.ref} svg={o.svg} size={16} />
+											<span>{o.label}</span>
+											{#if o.ref === icon}<Check size={16} class="tick" />{/if}
+										</button>
+									</li>
+								{:else}
+									<li class="none t-small muted">{searching ? 'Searching...' : 'No logos match.'}</li>
+								{/each}
+							</ul>
+							<button
+								type="button"
+								role="option"
+								id="icon-opt-{iconOptions.length}"
+								tabindex="-1"
+								class="custom"
+								class:active={iconActive === iconOptions.length}
+								aria-selected={icon === custom.icon}
+								onclick={() => pickIcon({ ref: custom.icon, label: 'Link', svg: custom.iconSvg })}
+								onpointermove={() => (iconActive = iconOptions.length)}
+							>
+								<Icon icon={custom.icon} svg={custom.iconSvg} size={16} />
+								<span>Link</span>
+								{#if icon === custom.icon}<Check size={16} class="tick" />{/if}
+							</button>
+						</div>
+					{/if}
+				</div>
 			</div>
 		{/if}
 
@@ -279,22 +439,6 @@
 	{/snippet}
 </Modal>
 
-{#if picking}
-	<LogoSearchModal
-		title="Choose an icon"
-		count={logoCount}
-		actionLabel="Use"
-		initialQuery={label}
-		taken={[icon]}
-		onpick={(r) => {
-			icon = r.ref;
-			iconSvg = r.svg;
-			iconName = r.label;
-			picking = false;
-		}}
-		onclose={() => (picking = false)}
-	/>
-{/if}
 
 <style>
 	.form {
@@ -349,21 +493,6 @@
 	.select input::placeholder {
 		color: var(--text-muted);
 	}
-	.icon-pick {
-		cursor: pointer;
-		text-align: left;
-	}
-	.icon-pick :global(.chev) {
-		margin-left: auto;
-		color: var(--text-muted);
-	}
-	.icon-name {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
 	.chev-btn {
 		display: inline-flex;
 		margin-right: -4px;
@@ -414,7 +543,8 @@
 	.custom.active {
 		background: var(--bg-subtle);
 	}
-	.options :global(.tick) {
+	.options :global(.tick),
+	.custom :global(.tick) {
 		margin-left: auto;
 		color: var(--accent-strong);
 	}

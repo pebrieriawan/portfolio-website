@@ -166,7 +166,6 @@
 {#if adding}
 	<LinkModal
 		platforms={data.platforms}
-		logoCount={data.logoCount}
 		hideEmail={hasEmail()}
 		onsave={add}
 		onclose={() => (adding = false)}
@@ -178,7 +177,6 @@
 		platforms={data.platforms}
 		link={editing}
 		hideEmail={hasEmail(editing.id)}
-		logoCount={data.logoCount}
 		onsave={save}
 		onclose={() => (editing = null)}
 	/>
