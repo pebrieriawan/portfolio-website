@@ -2,12 +2,11 @@ import { fail } from '@sveltejs/kit';
 import { getSettings, saveSettings } from '#lib/server/settings.ts';
 import { endOtherSessions, getAdmin, setAdminEmail, setAdminPassword, verifyPassword } from '#lib/server/auth.ts';
 import { HEX } from '#lib/accent.ts';
-import { isZone } from '#lib/timezones.ts';
 import type { Accent, SectionSettings, SiteSettings, ThemeMode, ThemeSettings } from '#lib/types.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODES: ThemeMode[] = ['light', 'dark', 'system'];
-const ACCENTS: Accent[] = ['amber', 'orange', 'rose', 'fuchsia', 'violet', 'blue', 'teal', 'green', 'custom'];
+const ACCENTS: Accent[] = ['amber', 'rose', 'violet', 'blue', 'green', 'custom'];
 
 export async function load() {
 	const { site, theme, sections } = await getSettings();
@@ -18,6 +17,7 @@ export async function load() {
 export const actions = {
 	save: async ({ request }) => {
 		const form = await request.formData();
+		const current = await getSettings();
 		const get = (k: string) => String(form.get(k) ?? '').trim();
 		const on = (k: string) => form.get(k) === 'on';
 
@@ -27,7 +27,8 @@ export const actions = {
 			logoText: get('logoText'),
 			copyrightName: get('copyrightName'),
 			footerNote: get('footerNote'),
-			timeZone: get('timeZone')
+			// Follows the admin's device; see /admin/api/timezone.
+			timeZone: current.site.timeZone
 		};
 		const mode = get('defaultMode') as ThemeMode;
 		const accent = get('accent') as Accent;
@@ -35,9 +36,12 @@ export const actions = {
 		const theme: ThemeSettings = {
 			defaultMode: MODES.includes(mode) ? mode : 'system',
 			accent: ACCENTS.includes(accent) ? accent : 'amber',
-			customAccent: HEX.test(customAccent) ? customAccent : (await getSettings()).theme.customAccent,
+			customAccent: HEX.test(customAccent) ? customAccent : current.theme.customAccent,
 			showThemeSwitch: on('showThemeSwitch'),
-			showMenuLinks: on('showMenuLinks')
+			showMenuLinks: on('showMenuLinks'),
+			showLogo: on('showLogo'),
+			showCopyright: on('showCopyright'),
+			showFooterNote: on('showFooterNote')
 		};
 		const sections: SectionSettings = {
 			techStack: on('techStack'),
@@ -53,9 +57,8 @@ export const actions = {
 		if (site.description.length > 160) errors.description = 'Keep it to 160 characters or fewer.';
 		if (!site.logoText) errors.logoText = 'Add the text for your logo.';
 		else if (site.logoText.length > 6) errors.logoText = 'Keep it to 6 characters or fewer.';
-		if (!site.copyrightName) errors.copyrightName = 'Add the name for the footer.';
+		if (!site.copyrightName && theme.showCopyright) errors.copyrightName = 'Add the name for the footer.';
 		if (site.footerNote.length > 80) errors.footerNote = 'Keep it to 80 characters or fewer.';
-		if (!isZone(site.timeZone)) errors.timeZone = 'Pick a time zone from the list.';
 		if (!EMAIL.test(email)) errors.email = 'Enter a valid email address.';
 		if (Object.keys(errors).length) return fail(400, { errors });
 

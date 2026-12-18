@@ -21,9 +21,11 @@
 <svelte:window onscroll={() => (scrolled = window.scrollY > 4)} />
 
 <header class="nav" class:scrolled>
-	<a href="/" class="brand" aria-label="{settings.profile.fullName}, home">
-		<Logo text={settings.site.logoText} />
-	</a>
+	{#if settings.theme.showLogo}
+		<a href="/" class="brand" aria-label="{settings.profile.fullName}, home">
+			<Logo text={settings.site.logoText} />
+		</a>
+	{/if}
 
 	<div class="right">
 		{#if links.length}
@@ -75,6 +77,7 @@
 		display: flex;
 		align-items: center;
 		gap: 20px;
+		margin-left: auto;
 	}
 	.links {
 		display: flex;

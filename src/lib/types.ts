@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type Accent = 'amber' | 'orange' | 'rose' | 'fuchsia' | 'violet' | 'blue' | 'teal' | 'green' | 'custom';
+export type Accent = 'amber' | 'rose' | 'violet' | 'blue' | 'green' | 'custom';
 
 export interface Profile {
 	fullName: string;
@@ -16,7 +16,8 @@ export interface SiteSettings {
 	logoText: string;
 	copyrightName: string;
 	footerNote: string;
-	/** IANA time zone for dates in the dashboard and for counting visits per day. */
+	/** IANA time zone for dates in the dashboard and for counting visits per day.
+	 * Taken from the admin's own device, not set by hand. */
 	timeZone: string;
 }
 
@@ -27,6 +28,9 @@ export interface ThemeSettings {
 	customAccent: string;
 	showThemeSwitch: boolean;
 	showMenuLinks: boolean;
+	showLogo: boolean;
+	showCopyright: boolean;
+	showFooterNote: boolean;
 }
 
 export interface SectionSettings {

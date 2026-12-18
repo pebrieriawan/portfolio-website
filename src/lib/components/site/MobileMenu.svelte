@@ -40,7 +40,9 @@
 
 <div class="overlay" role="dialog" aria-modal="true" aria-label="Menu" transition:fade={{ duration: 160 }}>
 	<div class="top">
-		<a href="/" onclick={onclose} aria-label="Home"><Logo text={settings.site.logoText} /></a>
+		{#if settings.theme.showLogo}
+			<a href="/" onclick={onclose} aria-label="Home"><Logo text={settings.site.logoText} /></a>
+		{/if}
 		<div class="actions">
 			{#if settings.theme.showThemeSwitch}<ThemeToggle />{/if}
 			<button bind:this={closeBtn} class="close" type="button" aria-label="Close menu" onclick={onclose}>
@@ -96,6 +98,7 @@
 		display: flex;
 		align-items: center;
 		gap: 4px;
+		margin-left: auto;
 	}
 	.close {
 		display: inline-flex;

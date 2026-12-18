@@ -2,15 +2,19 @@
 	import type { Settings } from '#lib/types.ts';
 	let { settings }: { settings: Settings } = $props();
 	const year = new Date().getFullYear();
+	const copyright = $derived(settings.theme.showCopyright && settings.site.copyrightName);
+	const note = $derived(settings.theme.showFooterNote && settings.site.footerNote);
 </script>
 
-<footer class="footer">
-	<div class="divider"></div>
-	<div class="row t-caption muted">
-		<span>&copy; {year} {settings.site.copyrightName}</span>
-		{#if settings.site.footerNote}<span>{settings.site.footerNote}</span>{/if}
-	</div>
-</footer>
+{#if copyright || note}
+	<footer class="footer">
+		<div class="divider"></div>
+		<div class="row t-caption muted">
+			{#if copyright}<span>&copy; {year} {settings.site.copyrightName}</span>{/if}
+			{#if note}<span class="note">{settings.site.footerNote}</span>{/if}
+		</div>
+	</footer>
+{/if}
 
 <style>
 	.footer {
@@ -31,6 +35,10 @@
 		justify-content: space-between;
 		gap: 16px;
 		flex-wrap: wrap;
+	}
+	/* Stays at the bottom right, also when the copyright is hidden. */
+	.note {
+		margin-left: auto;
 	}
 	@media (max-width: 720px) {
 		.footer {

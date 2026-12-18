@@ -144,7 +144,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Settings
 
-**Your site, your colors.** Site title and description, the logo text and footer, sign-in email and password, the default theme, one of eight accent colors or your own from the color picker, which sections show on the home page, and the time zone for dates and the visits chart.
+**Your site, your colors.** Site title and description, the header (logo text, show or hide the logo and menu links), the footer (copyright and note, each can be hidden), sign-in email and password, the default theme, one of five accent colors or your own from the color picker, and which sections show on the home page. Dates and the visits chart follow the time zone of the device you open the admin on.
 
 <table align="center">
   <tr>

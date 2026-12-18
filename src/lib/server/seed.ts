@@ -26,7 +26,10 @@ export const defaultSettings: Settings = {
 		accent: 'amber',
 		customAccent: '#0d9488',
 		showThemeSwitch: true,
-		showMenuLinks: true
+		showMenuLinks: true,
+		showLogo: true,
+		showCopyright: true,
+		showFooterNote: true
 	},
 	sections: {
 		techStack: true,

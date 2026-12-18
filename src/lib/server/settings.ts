@@ -4,6 +4,10 @@ import { defaultSettings } from './seed';
 
 let cached: Settings | null = null;
 
+/** Accent colors that were taken out of the list. A site that still uses one
+ * keeps the same color as a custom accent. */
+const RETIRED_ACCENTS: Record<string, string> = { orange: '#f97316', fuchsia: '#d946ef', teal: '#14b8a6' };
+
 export async function getSettings(): Promise<Settings> {
 	if (cached) return structuredClone(cached);
 	const { rows } = await (await db()).execute('SELECT key, value FROM settings');
@@ -14,6 +18,8 @@ export async function getSettings(): Promise<Settings> {
 		theme: { ...defaultSettings.theme, ...stored.theme },
 		sections: { ...defaultSettings.sections, ...stored.sections }
 	};
+	const retired = RETIRED_ACCENTS[cached.theme.accent];
+	if (retired) cached.theme = { ...cached.theme, accent: 'custom', customAccent: retired };
 	return structuredClone(cached);
 }
 

@@ -7,7 +7,6 @@
 	import Sun from '#lib/components/icons/Sun.svelte';
 	import Moon from '#lib/components/icons/Moon.svelte';
 	import Monitor from '@lucide/svelte/icons/monitor';
-	import Check from '#lib/components/icons/Check.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -17,8 +16,7 @@
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { toast } from '#lib/toast.svelte.ts';
 	import ColorPicker from '#lib/components/admin/ColorPicker.svelte';
-	import TimeZoneSelect from '#lib/components/admin/TimeZoneSelect.svelte';
-	import { applyAccent, contrast, toRgb } from '#lib/accent.ts';
+	import { applyAccent } from '#lib/accent.ts';
 	import type { Accent, ThemeMode } from '#lib/types.ts';
 
 	let { data } = $props();
@@ -43,18 +41,12 @@
 	// Custom accent: the last swatch opens a color picker.
 	let customSwatch = $state<HTMLButtonElement>();
 	let pickerOpen = $state(false);
-	const customOn = $derived(
-		contrast(toRgb(values.theme.customAccent), [255, 255, 255]) >= 2.2 ? '#ffffff' : '#18181b'
-	);
 
 	const accents: { id: Exclude<Accent, 'custom'>; label: string; color: string }[] = [
 		{ id: 'amber', label: 'Amber', color: '#f59e0b' },
-		{ id: 'orange', label: 'Orange', color: '#f97316' },
 		{ id: 'rose', label: 'Rose', color: '#f43f5e' },
-		{ id: 'fuchsia', label: 'Fuchsia', color: '#d946ef' },
 		{ id: 'violet', label: 'Violet', color: '#8b5cf6' },
 		{ id: 'blue', label: 'Blue', color: '#3b82f6' },
-		{ id: 'teal', label: 'Teal', color: '#14b8a6' },
 		{ id: 'green', label: 'Green', color: '#22c55e' }
 	];
 
@@ -96,7 +88,7 @@
 		};
 	}}
 >
-	<PageHeader title="Settings" subtitle="Your site details, sign-in and how the site looks.">
+	<PageHeader title="Settings" subtitle="Site details, theme, sections, and your account.">
 		{#snippet actions()}
 			<Button type="submit" variant="primary" disabled={!dirty} loading={saving}>
 				{#if !saving}<Save size={16} />{/if}
@@ -106,163 +98,160 @@
 	</PageHeader>
 
 	<div class="layout">
-		<div class="col">
-			<Card title="Site" description="Shown in the browser tab and in search results.">
-				<div class="fields">
-					<TextField label="Site title" name="title" bind:value={values.site.title} error={errors.title} />
-					<TextField
-						label="Site description"
-						name="description"
-						multiline
-						limit={160}
-						bind:value={values.site.description}
-						error={errors.description}
-					/>
-				</div>
-			</Card>
+		<Card title="Site" description="Shown in the browser tab and in search results.">
+			<div class="fields">
+				<TextField label="Site title" name="title" bind:value={values.site.title} error={errors.title} />
+				<TextField
+					label="Site description"
+					name="description"
+					multiline
+					limit={160}
+					bind:value={values.site.description}
+					error={errors.description}
+				/>
+			</div>
+		</Card>
 
-			<Card title="Header and footer" description="Shown on every page of your site.">
-				<div class="fields">
-					<div class="pair">
-						<TextField label="Logo text" name="logoText" bind:value={values.site.logoText} error={errors.logoText} />
-						<TextField
-							label="Copyright name"
-							name="copyrightName"
-							bind:value={values.site.copyrightName}
-							error={errors.copyrightName}
-						/>
-					</div>
-					<TextField
-						label="Footer note"
-						name="footerNote"
-						bind:value={values.site.footerNote}
-						error={errors.footerNote}
-					/>
-				</div>
-			</Card>
-
-			<Card title="Account" description="How you sign in to this admin.">
-				<div class="fields">
-					<TextField
-						label="Sign-in email"
-						name="email"
-						type="email"
-						autocomplete="username"
-						bind:value={values.email}
-						error={errors.email}
-					/>
-					<div class="pw-row">
-						<div class="pw-text">
-							<span class="t-small-medium">Password</span>
-							<span class="t-caption muted">Changing it signs out your other devices.</span>
-						</div>
-						<Button onclick={openPassword}><Lock size={16} /> Change password</Button>
-					</div>
-				</div>
-			</Card>
-		</div>
-
-		<div class="col">
-			<Card title="Theme" description="How your website looks to visitors.">
-				<div class="fields">
-					<div class="group">
-						<span class="t-small-medium" id="mode-label">Default mode</span>
-						<div class="chips" role="radiogroup" aria-labelledby="mode-label">
-							{#each modes as m (m.id)}
-								<button
-									type="button"
-									role="radio"
-									class="chip"
-									aria-checked={values.theme.defaultMode === m.id}
-									onclick={() => (values.theme.defaultMode = m.id)}
-								>
-									<m.icon size={16} strokeWidth={2.4} />
-									{m.label}
-								</button>
-							{/each}
-						</div>
-						<input type="hidden" name="defaultMode" value={values.theme.defaultMode} />
-						<span class="t-caption muted">Visitors can still switch with the theme button.</span>
-					</div>
-					<div class="group">
-						<span class="t-small-medium" id="accent-label">Accent color</span>
-						<div class="swatches" role="radiogroup" aria-labelledby="accent-label">
-							{#each accents as a (a.id)}
-								<button
-									type="button"
-									role="radio"
-									class="swatch"
-									style:--swatch={a.color}
-									aria-checked={values.theme.accent === a.id}
-									aria-label={a.label}
-									title={a.label}
-									onclick={() => (values.theme.accent = a.id)}
-								>
-									{#if values.theme.accent === a.id}<Check size={14} strokeWidth={2.5} />{/if}
-								</button>
-							{/each}
+		<Card title="Theme" description="How your site looks.">
+			<div class="fields">
+				<div class="group">
+					<span class="t-small-medium" id="accent-label">Accent color</span>
+					<div class="swatches" role="radiogroup" aria-labelledby="accent-label">
+						{#each accents as a (a.id)}
 							<button
-								bind:this={customSwatch}
 								type="button"
 								role="radio"
-								class="swatch custom"
-								class:chosen={values.theme.accent === 'custom'}
-								style:--swatch={values.theme.customAccent}
-								style:color={customOn}
-								aria-checked={values.theme.accent === 'custom'}
-								aria-label="Custom color {values.theme.customAccent.toUpperCase()}"
-								title="Custom color"
-								onclick={() => (pickerOpen = !pickerOpen)}
+								class="swatch"
+								style:--swatch={a.color}
+								aria-checked={values.theme.accent === a.id}
+								aria-label={a.label}
+								title={a.label}
+								onclick={() => (values.theme.accent = a.id)}
+							></button>
+						{/each}
+						<button
+							bind:this={customSwatch}
+							type="button"
+							role="radio"
+							class="swatch custom"
+							class:chosen={values.theme.accent === 'custom'}
+							style:--swatch={values.theme.customAccent}
+							aria-checked={values.theme.accent === 'custom'}
+							aria-label="Custom color {values.theme.customAccent.toUpperCase()}"
+							title="Custom color"
+							onclick={() => (pickerOpen = !pickerOpen)}
+						></button>
+					</div>
+					{#if pickerOpen && customSwatch}
+						<ColorPicker
+							anchor={customSwatch}
+							value={values.theme.customAccent}
+							oncancel={() => (pickerOpen = false)}
+							onapply={(hex) => {
+								values.theme.customAccent = hex;
+								values.theme.accent = 'custom';
+								pickerOpen = false;
+							}}
+						/>
+					{/if}
+					<input type="hidden" name="accent" value={values.theme.accent} />
+					<input type="hidden" name="customAccent" value={values.theme.customAccent} />
+				</div>
+				<div class="group">
+					<span class="t-small-medium" id="mode-label">Default mode</span>
+					<div class="chips" role="radiogroup" aria-labelledby="mode-label">
+						{#each modes as m (m.id)}
+							<button
+								type="button"
+								role="radio"
+								class="chip"
+								aria-checked={values.theme.defaultMode === m.id}
+								onclick={() => (values.theme.defaultMode = m.id)}
 							>
-								{#if values.theme.accent === 'custom'}<Check size={14} strokeWidth={2.5} />{/if}
+								<m.icon size={14} strokeWidth={2} />
+								{m.label}
 							</button>
-						</div>
-						{#if pickerOpen && customSwatch}
-							<ColorPicker
-								anchor={customSwatch}
-								value={values.theme.customAccent}
-								oncancel={() => (pickerOpen = false)}
-								onapply={(hex) => {
-									values.theme.customAccent = hex;
-									values.theme.accent = 'custom';
-									pickerOpen = false;
-								}}
-							/>
-						{/if}
-						<input type="hidden" name="accent" value={values.theme.accent} />
-						<input type="hidden" name="customAccent" value={values.theme.customAccent} />
-						<span class="t-caption muted">Used for the name underline and highlights.</span>
+						{/each}
 					</div>
-					<div class="toggles">
-						<Toggle
-							label="Show theme switch"
-							description="The light and dark button in the menu."
-							name="showThemeSwitch"
-							bind:checked={values.theme.showThemeSwitch}
-						/>
-						<Toggle
-							label="Show menu links"
-							description="Links to each section in the top menu."
-							name="showMenuLinks"
-							bind:checked={values.theme.showMenuLinks}
-						/>
-					</div>
+					<input type="hidden" name="defaultMode" value={values.theme.defaultMode} />
 				</div>
-			</Card>
+				<Toggle
+					label="Show theme switch"
+					description="Lets visitors switch between light and dark."
+					name="showThemeSwitch"
+					bind:checked={values.theme.showThemeSwitch}
+				/>
+			</div>
+		</Card>
 
-			<Card title="Sections" description="Turn a section off to hide it from your home page.">
-				<div class="toggles">
-					<Toggle label="Tech stack" name="techStack" bind:checked={values.sections.techStack} />
-					<Toggle label="Projects" name="projects" bind:checked={values.sections.projects} />
-					<Toggle label="Find me on" name="findMe" bind:checked={values.sections.findMe} />
-					<Toggle label="Contact" name="contact" bind:checked={values.sections.contact} />
+		<Card title="Header" description="The bar at the top of every page.">
+			<div class="fields">
+				<TextField label="Logo text" name="logoText" bind:value={values.site.logoText} error={errors.logoText} />
+				<Toggle
+					label="Show logo"
+					description="The logo at the top left."
+					name="showLogo"
+					bind:checked={values.theme.showLogo}
+				/>
+				<Toggle
+					label="Show menu links"
+					description="Shows Tech stack, Projects and Contact in the top bar."
+					name="showMenuLinks"
+					bind:checked={values.theme.showMenuLinks}
+				/>
+			</div>
+		</Card>
+
+		<Card title="Footer" description="The line at the bottom of every page.">
+			<div class="fields">
+				<div class="pair">
+					<TextField
+						label="Copyright name"
+						name="copyrightName"
+						bind:value={values.site.copyrightName}
+						error={errors.copyrightName}
+					/>
+					<TextField label="Footer note" name="footerNote" bind:value={values.site.footerNote} error={errors.footerNote} />
 				</div>
-			</Card>
+				<Toggle
+					label="Show copyright"
+					description="The copyright at the bottom left."
+					name="showCopyright"
+					bind:checked={values.theme.showCopyright}
+				/>
+				<Toggle
+					label="Show footer note"
+					description="The note at the bottom right."
+					name="showFooterNote"
+					bind:checked={values.theme.showFooterNote}
+				/>
+			</div>
+		</Card>
 
-			<Card title="Date and time" description="Dates on your site and in the dashboard.">
-				<TimeZoneSelect label="Time zone" name="timeZone" bind:value={values.site.timeZone} error={errors.timeZone} />
-			</Card>
-		</div>
+		<Card title="Sections" description="Turn parts of the home page on or off.">
+			<div class="toggles">
+				<Toggle label="Tech stack" name="techStack" bind:checked={values.sections.techStack} />
+				<Toggle label="Projects" name="projects" bind:checked={values.sections.projects} />
+				<Toggle label="Find me on" name="findMe" bind:checked={values.sections.findMe} />
+				<Toggle label="Get in touch" name="contact" bind:checked={values.sections.contact} />
+			</div>
+		</Card>
+
+		<Card title="Account" description="Your admin sign-in.">
+			<div class="fields">
+				<TextField
+					label="Sign-in email"
+					name="email"
+					type="email"
+					autocomplete="username"
+					bind:value={values.email}
+					error={errors.email}
+				/>
+				<div class="tall">
+					<Button block onclick={openPassword}><Lock size={16} /> Change password</Button>
+				</div>
+			</div>
+		</Card>
 	</div>
 </form>
 
@@ -328,16 +317,12 @@
 		flex-direction: column;
 		gap: 24px;
 	}
+	/* Three rows of two cards; each card is as tall as what it holds. */
 	.layout {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 16px;
 		align-items: start;
-	}
-	.col {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
 	}
 	.fields,
 	.pw-form {
@@ -345,23 +330,13 @@
 		flex-direction: column;
 		gap: 16px;
 	}
-	.pw-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding-top: 16px;
-		border-top: 1px solid var(--border-default);
-	}
-	.pw-text {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
+	.tall :global(.btn) {
+		height: 40px;
 	}
 	.group {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 12px;
 	}
 	.chips {
 		display: flex;
@@ -371,9 +346,9 @@
 	.chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
-		height: 36px;
-		padding: 0 14px;
+		gap: 6px;
+		height: 32px;
+		padding: 0 14px 0 12px;
 		border-radius: 999px;
 		border: 1px solid var(--border-default);
 		background: var(--bg-surface);
@@ -382,7 +357,7 @@
 		color: var(--text-secondary);
 		transition:
 			border-color 0.15s ease,
-			background 0.15s ease,
+			background-color 0.15s ease,
 			color 0.15s ease;
 	}
 	.chip:hover {
@@ -390,25 +365,22 @@
 		color: var(--text-primary);
 	}
 	.chip[aria-checked='true'] {
-		border-color: var(--text-primary);
-		background: var(--bg-subtle);
-		color: var(--text-primary);
+		border-color: var(--bg-inverse);
+		background: var(--bg-inverse);
+		color: var(--text-inverse);
 	}
 	.swatches {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 10px;
+		gap: 12px;
+		padding: 2px;
 	}
 	.swatch {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
+		width: 28px;
+		height: 28px;
 		border-radius: 50%;
 		background: var(--swatch);
-		color: #fff;
-		box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3px transparent;
+		box-shadow: 0 0 0 0 var(--text-primary);
 		transition:
 			box-shadow 0.15s ease,
 			transform 0.15s ease;
@@ -417,7 +389,7 @@
 		transform: scale(1.06);
 	}
 	.swatch[aria-checked='true'] {
-		box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--swatch);
+		box-shadow: 0 0 0 2px var(--text-primary);
 	}
 	/* Rainbow until a custom color is chosen, then that color. */
 	.swatch.custom:not(.chosen) {

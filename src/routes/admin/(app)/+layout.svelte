@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { invalidateAll } from '$app/navigation';
+	import { api } from '#lib/actions.ts';
 	import { fade, fly } from 'svelte/transition';
 	import LogOut from '#lib/components/icons/LogOut.svelte';
 	import Sidebar from '#lib/components/admin/Sidebar.svelte';
@@ -8,6 +11,14 @@
 	import Button from '#lib/components/ui/Button.svelte';
 
 	let { data, children } = $props();
+
+	// Dates and the visits chart use this device's time zone.
+	onMount(async () => {
+		const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		if (!tz || tz === data.timeZone) return;
+		const res = await api<{ changed: boolean }>('/admin/api/timezone', 'POST', { timeZone: tz });
+		if (res.ok && res.data.changed) await invalidateAll();
+	});
 	let confirmSignOut = $state(false);
 	let drawer = $state(false);
 
