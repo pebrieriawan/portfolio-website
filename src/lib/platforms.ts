@@ -38,6 +38,44 @@ export const CUSTOM: Platform = {
 	prefix: 'https://'
 };
 
+// Logos that belong to a platform in the Type list (plus their obvious other names),
+// so they aren't offered as a Custom link icon.
+const PLATFORM_LOGOS = new Set([
+	...PLATFORMS.map((p) => p.icon.split(':')[1].replace(/-icon$/, '')),
+	...PLATFORMS.map((p) => p.id),
+	'gmail',
+	'google-gmail',
+	'twitter',
+	'github-octocat'
+]);
+
+/** True when an icon is the logo of a platform that has its own Type. */
+export function isPlatformLogo(ref: string) {
+	const [set, name = ''] = ref.split(':');
+	if (set !== 'logos') return PLATFORMS.some((p) => p.icon === ref);
+	return PLATFORM_LOGOS.has(name.replace(/-(icon|wordmark)$/, ''));
+}
+
+/** Logos offered for a Custom link before you type, for sites without their own Type. */
+export const CUSTOM_ICONS = [
+	'logos:hashnode-icon',
+	'logos:codepen-icon',
+	'logos:codesandbox-icon',
+	'logos:reddit-icon',
+	'logos:mastodon-icon',
+	'logos:bluesky',
+	'logos:twitch',
+	'logos:spotify-icon',
+	'logos:figma',
+	'logos:notion-icon',
+	'logos:wordpress-icon',
+	'logos:blogger',
+	'logos:producthunt',
+	'logos:patreon',
+	'logos:upwork',
+	'logos:npm-icon'
+];
+
 export function platformById(id: string) {
 	return PLATFORMS.find((p) => p.id === id) ?? CUSTOM;
 }

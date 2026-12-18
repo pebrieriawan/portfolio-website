@@ -166,6 +166,7 @@
 {#if adding}
 	<LinkModal
 		platforms={data.platforms}
+		customIcons={data.customIcons}
 		hideEmail={hasEmail()}
 		onsave={add}
 		onclose={() => (adding = false)}
@@ -175,6 +176,7 @@
 {#if editing}
 	<LinkModal
 		platforms={data.platforms}
+		customIcons={data.customIcons}
 		link={editing}
 		hideEmail={hasEmail(editing.id)}
 		onsave={save}

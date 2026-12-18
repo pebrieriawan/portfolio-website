@@ -9,20 +9,22 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { linkError, type Platform } from '#lib/platforms.ts';
+	import { isPlatformLogo, linkError, type Platform } from '#lib/platforms.ts';
 
 	type P = Platform & { iconSvg: string | null };
 	interface Props {
 		platforms: P[];
 		/** The link being edited. Leave out to add a new one. */
 		link?: { platform: string; label: string; url: string; icon: string; iconSvg: string | null };
+		/** Logos offered for a Custom link before you type. */
+		customIcons: { ref: string; label: string; svg: string | null }[];
 		/** Hide the Email type, because there already is an Email link. */
 		hideEmail?: boolean;
 		/** icon is only sent when adding, or when the type changed. */
 		onsave: (link: { platform: string; label: string; url: string; icon?: string }) => Promise<string | null>;
 		onclose: () => void;
 	}
-	let { platforms, link, hideEmail = false, onsave, onclose }: Props = $props();
+	let { platforms, link, customIcons, hideEmail = false, onsave, onclose }: Props = $props();
 
 	const list = $derived(platforms.filter((p) => p.id !== 'custom' && !(hideEmail && p.id === 'email')));
 	const custom = $derived(platforms.find((p) => p.id === 'custom')!);
@@ -44,10 +46,9 @@
 	let iconField = $state<HTMLElement>();
 	let found = $state<{ ref: string; label: string; svg: string | null }[]>([]);
 	let searching = $state(false);
-	// Before you type, the list shows the platform logos; the plain Link icon is always last.
-	const iconOptions = $derived(
-		iconTyped ? found : list.map((p) => ({ ref: p.icon, label: p.name, svg: p.iconSvg }))
-	);
+	// Logos of platforms that have their own Type are left out. Before you type, the list
+	// shows a few other sites' logos; the plain Link icon is always last.
+	const iconOptions = $derived(iconTyped ? found.filter((o) => !isPlatformLogo(o.ref)) : customIcons);
 	const iconAll = $derived([...iconOptions, { ref: custom.icon, label: 'Link', svg: custom.iconSvg }]);
 	/** "logos:github-icon" -> "Github", "app:link" -> "Link". */
 	function nameOf(ref: string) {
@@ -177,7 +178,7 @@
 		searching = true;
 		searchTimer = setTimeout(async () => {
 			const id = ++searchId;
-			const res = await fetch(`/admin/api/icons?set=logos&limit=30&q=${encodeURIComponent(query)}`);
+			const res = await fetch(`/admin/api/icons?set=logos&limit=40&q=${encodeURIComponent(query)}`);
 			const data = res.ok ? await res.json() : { results: [] };
 			if (id !== searchId) return;
 			found = data.results;
