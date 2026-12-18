@@ -3,6 +3,7 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { getSettings } from '#lib/server/settings.ts';
 import { validateSession } from '#lib/server/auth.ts';
 import { accentStyle } from '#lib/accent.ts';
+import { faviconVersion } from '#lib/server/favicon.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
@@ -29,8 +30,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// A custom accent brings its own colors, worked out from the one HEX value.
 	if (settings.theme.accent === 'custom') attrs += ` style="${accentStyle(settings.theme.customAccent)}"`;
 
+	const icon = faviconVersion(settings.theme);
 	const response = await resolve(event, {
-		transformPageChunk: ({ html }) => html.replace('%theme.attrs%', attrs)
+		transformPageChunk: ({ html }) => html.replace('%theme.attrs%', attrs).replace('%favicon.v%', icon)
 	});
 
 	response.headers.set('x-frame-options', 'DENY');
