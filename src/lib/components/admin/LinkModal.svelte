@@ -314,6 +314,7 @@
 						>
 							<Icon icon={custom.icon} svg={custom.iconSvg} size={16} />
 							<span>Custom link</span>
+							{#if platform?.id === 'custom'}<Check size={16} class="tick" />{/if}
 						</button>
 					</div>
 				{/if}

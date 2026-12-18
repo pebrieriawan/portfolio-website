@@ -45,15 +45,18 @@ const PLATFORM_LOGOS = new Set([
 	...PLATFORMS.map((p) => p.id),
 	'gmail',
 	'google-gmail',
-	'twitter',
-	'github-octocat'
+	'twitter'
 ]);
+// Their variants too, like "google-gmail-2020", "github-octocat" or "whatsapp-monochrome-icon".
+// Short names (x, dev) are left out here, so "x-ai" or "web-dev" still show.
+const PLATFORM_FAMILIES = [...PLATFORM_LOGOS].filter((n) => n.length >= 4);
 
 /** True when an icon is the logo of a platform that has its own Type. */
 export function isPlatformLogo(ref: string) {
 	const [set, name = ''] = ref.split(':');
 	if (set !== 'logos') return PLATFORMS.some((p) => p.icon === ref);
-	return PLATFORM_LOGOS.has(name.replace(/-(icon|wordmark)$/, ''));
+	const base = name.replace(/-(icon|wordmark)$/, '');
+	return PLATFORM_LOGOS.has(base) || PLATFORM_FAMILIES.some((f) => base.startsWith(`${f}-`));
 }
 
 /** Logos offered for a Custom link before you type, for sites without their own Type. */
