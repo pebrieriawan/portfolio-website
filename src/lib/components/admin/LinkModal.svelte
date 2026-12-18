@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
+	import { untrack } from 'svelte';
 	import ChevronDown from '#lib/components/icons/ChevronDown.svelte';
 	import Search from '#lib/components/icons/Search.svelte';
 	import Check from '#lib/components/icons/Check.svelte';
 	import Plus from '#lib/components/icons/Plus.svelte';
+	import Save from '#lib/components/icons/Save.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
@@ -13,17 +15,23 @@
 	type P = Platform & { iconSvg: string | null };
 	interface Props {
 		platforms: P[];
-		onadd: (link: { platform: string; label: string; url: string; icon: string }) => Promise<string | null>;
+		/** The link being edited. Leave out to add a new one. */
+		link?: { platform: string; label: string; url: string };
+		/** Hide the Email type, because there already is an Email link. */
+		hideEmail?: boolean;
+		/** icon is only sent when adding, or when the type changed. */
+		onsave: (link: { platform: string; label: string; url: string; icon?: string }) => Promise<string | null>;
 		onclose: () => void;
 	}
-	let { platforms, onadd, onclose }: Props = $props();
+	let { platforms, link, hideEmail = false, onsave, onclose }: Props = $props();
 
-	const list = $derived(platforms.filter((p) => p.id !== 'custom'));
+	const list = $derived(platforms.filter((p) => p.id !== 'custom' && !(hideEmail && p.id === 'email')));
 	const custom = $derived(platforms.find((p) => p.id === 'custom')!);
 
-	let platform = $state<P | null>(null);
-	let label = $state('');
-	let url = $state('');
+	const start = untrack(() => (link ? (platforms.find((p) => p.id === link.platform) ?? platforms.find((p) => p.id === 'custom')!) : null));
+	let platform = $state<P | null>(start);
+	let label = $state(untrack(() => link?.label ?? ''));
+	let url = $state(untrack(() => link?.url ?? ''));
 	let open = $state(false);
 	let q = $state('');
 	let tried = $state(false);
@@ -55,13 +63,23 @@
 		tried = true;
 		if (urlError || labelError) return;
 		saving = true;
-		serverError = await onadd({ platform: platform.id, label: label.trim(), url: url.trim(), icon: platform.icon });
+		const changedType = !link || platform.id !== start?.id;
+		serverError = await onsave({
+			platform: platform.id,
+			label: label.trim(),
+			url: url.trim(),
+			...(changedType ? { icon: platform.icon } : {})
+		});
 		saving = false;
 	}
 </script>
 
-<Modal title="Add a link" description="It will show as a button under Find me on." {onclose}>
-	<form id="add-link" class="form" onsubmit={submit} novalidate>
+<Modal
+	title={link ? 'Edit link' : 'Add a link'}
+	description={link ? 'Change this button under Find me on.' : 'It will show as a button under Find me on.'}
+	{onclose}
+>
+	<form id="link-form" class="form" onsubmit={submit} novalidate>
 		<div class="field">
 			<span class="label" id="type-label">Type</span>
 			<div class="select-wrap">
@@ -127,8 +145,12 @@
 
 	{#snippet footer()}
 		<Button onclick={onclose}>Cancel</Button>
-		<Button type="submit" form="add-link" variant="primary" loading={saving} disabled={!platform}>
-			{#if !saving}<Plus size={16} />{/if} Add link
+		<Button type="submit" form="link-form" variant="primary" loading={saving} disabled={!platform}>
+			{#if link}
+				{#if !saving}<Save size={16} />{/if} Save link
+			{:else}
+				{#if !saving}<Plus size={16} />{/if} Add link
+			{/if}
 		</Button>
 	{/snippet}
 </Modal>

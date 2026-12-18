@@ -6,7 +6,7 @@
 	import Trash from '#lib/components/icons/Trash.svelte';
 	import GripVertical from '#lib/components/icons/Grip.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
-	import AddLinkModal from '#lib/components/admin/AddLinkModal.svelte';
+	import LinkModal from '#lib/components/admin/LinkModal.svelte';
 	import LogoSearchModal from '#lib/components/admin/LogoSearchModal.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -14,17 +14,23 @@
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import LinkIcon from '#lib/components/icons/Link.svelte';
+	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import Mail from '#lib/components/icons/Mail.svelte';
+	import ArrowRight from '#lib/components/icons/ArrowRight.svelte';
+	import { displayLink } from '#lib/platforms.ts';
 	import { Sortable } from '#lib/sortable.svelte.ts';
 	import { api } from '#lib/actions.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	let { data } = $props();
-	type Link = (typeof data.links)[number] & { error?: string | null };
+	type Link = (typeof data.links)[number];
 
 	let links = $state<Link[]>(untrack(() => data.links.map((l) => ({ ...l }))));
-	// Last saved values, to know what changed when a field loses focus.
-	let saved = new Map(untrack(() => data.links.map((l) => [l.id, { label: l.label, url: l.url }])));
 	let adding = $state(false);
+	let editing = $state<Link | null>(null);
+	// Send email and Get in touch use the first Email entry, so the note goes there.
+	const siteEmailId = $derived(links.find((l) => /^mailto:/i.test(l.url))?.id);
+	const hasEmail = (except?: number) => links.some((l) => l.platform === 'email' && l.id !== except);
 	let iconFor = $state<Link | null>(null);
 	let list = $state<HTMLElement>();
 
@@ -42,23 +48,22 @@
 	async function patch(link: Link, changes: Record<string, unknown>, done: string) {
 		const res = await api<{ iconSvg?: string }>(`/admin/api/social/${link.id}`, 'PATCH', changes);
 		if (!res.ok) {
-			link.error = res.message;
 			toast(res.message, 'error');
 			return false;
 		}
-		link.error = null;
 		toast(done);
 		return true;
 	}
 
-	async function saveField(link: Link, field: 'label' | 'url') {
-		const before = saved.get(link.id)!;
-		const value = link[field].trim();
-		if (value === before[field]) return;
-		if (await patch(link, { [field]: value }, 'Link saved')) {
-			saved.set(link.id, { ...before, [field]: value });
-			if (field === 'url' && link.platform === 'email' && !/^mailto:/i.test(value)) link.url = `mailto:${value}`;
-		}
+	async function save(changes: { platform: string; label: string; url: string; icon?: string }) {
+		const link = editing!;
+		const res = await api<Partial<Link> & { iconSvg?: string }>(`/admin/api/social/${link.id}`, 'PATCH', changes);
+		if (!res.ok) return res.message;
+		const { platform, label, url, icon, iconSvg } = res.data;
+		Object.assign(link, { label, url }, platform ? { platform } : {}, icon ? { icon, iconSvg } : {});
+		editing = null;
+		toast('Link saved');
+		return null;
 	}
 
 	async function remove(link: Link) {
@@ -72,11 +77,10 @@
 		}
 	}
 
-	async function add(link: { platform: string; label: string; url: string; icon: string }) {
+	async function add(link: { platform: string; label: string; url: string; icon?: string }) {
 		const res = await api<Link>('/admin/api/social', 'POST', link);
 		if (!res.ok) return res.message;
 		links = [...links, res.data];
-		saved.set(res.data.id, { label: res.data.label, url: res.data.url });
 		adding = false;
 		toast('Link added');
 		return null;
@@ -119,40 +123,18 @@
 						</button>
 					</Tooltip>
 				</div>
-				<input
-					class="inline"
-					aria-label="Label"
-					bind:value={link.label}
-					maxlength="30"
-					onblur={() => saveField(link, 'label')}
-					onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-				/>
+				<span class="label">{link.label}</span>
 				<div class="url-cell">
-					<div class="url-field" class:shared={link.platform === 'email'}>
-						<input
-							class="inline"
-							class:invalid={!!link.error}
-							aria-label="Link"
-							bind:value={link.url}
-							onblur={() => saveField(link, 'url')}
-							onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-							oninput={() => (link.error = null)}
-						/>
-						{#if link.platform === 'email'}
-							<span class="used">
-								<Tooltip text="Also used by Send email and Get in touch." placement="top">
-									<button
-										type="button"
-										class="used-badge"
-										aria-label="Used in 3 places. Also used by Send email and Get in touch."
-									>
-										<LinkIcon size={12} />Used in 3 places
-									</button>
-								</Tooltip>
-							</span>
-						{/if}
-					</div>
-					{#if link.error}<span class="err t-caption">{link.error}</span>{/if}
+					<span class="url">{displayLink(link.url)}</span>
+					{#if link.id === siteEmailId}
+						<span class="note">
+							<LinkIcon size={12} />Same address for the
+							<span class="token"><Mail size={12} />Send email</span>
+							and
+							<span class="token"><ArrowRight size={12} />Get in touch</span>
+							buttons.
+						</span>
+					{/if}
 				</div>
 				<div class="c-show">
 					<Toggle
@@ -163,11 +145,18 @@
 						}}
 					/>
 				</div>
-				<Tooltip text="Remove">
-					<Button size="sm" variant="ghost" iconOnly aria-label="Remove {link.label}" onclick={() => remove(link)}>
-						<Trash size={16} />
-					</Button>
-				</Tooltip>
+				<div class="c-act">
+					<Tooltip text="Edit">
+						<Button size="sm" variant="ghost" iconOnly aria-label="Edit {link.label}" onclick={() => (editing = link)}>
+							<Pencil size={16} />
+						</Button>
+					</Tooltip>
+					<Tooltip text="Remove">
+						<Button size="sm" variant="ghost" iconOnly aria-label="Remove {link.label}" onclick={() => remove(link)}>
+							<Trash size={16} />
+						</Button>
+					</Tooltip>
+				</div>
 			</li>
 		{:else}
 			<li class="empty t-small muted">No links yet. Add GitHub, LinkedIn or your email.</li>
@@ -177,7 +166,17 @@
 </div>
 
 {#if adding}
-	<AddLinkModal platforms={data.platforms} onadd={add} onclose={() => (adding = false)} />
+	<LinkModal platforms={data.platforms} hideEmail={hasEmail()} onsave={add} onclose={() => (adding = false)} />
+{/if}
+
+{#if editing}
+	<LinkModal
+		platforms={data.platforms}
+		link={editing}
+		hideEmail={hasEmail(editing.id)}
+		onsave={save}
+		onclose={() => (editing = null)}
+	/>
 {/if}
 
 {#if iconFor}
@@ -208,7 +207,7 @@
 	.thead,
 	.row {
 		display: grid;
-		grid-template-columns: 32px 40px minmax(0, 200px) minmax(0, 1fr) 56px 52px;
+		grid-template-columns: 32px 40px minmax(0, 200px) minmax(0, 1fr) 56px 68px;
 		align-items: center;
 		gap: 16px;
 		padding: 0 20px;
@@ -272,59 +271,40 @@
 	.tile-btn:hover {
 		transform: translateY(-1px);
 	}
-	.inline {
-		width: 100%;
-		height: 36px;
-		padding: 0 10px;
-		border-radius: 8px;
-		border: 1px solid var(--border-default);
-		background: var(--bg-surface);
+	.label,
+	.url {
 		font-size: 13px;
+		line-height: 1.6;
 		color: var(--text-primary);
-		transition: border-color 0.15s ease;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
-	.inline:hover {
-		border-color: var(--border-strong);
+	.label {
+		font-weight: 500;
 	}
-	.inline:focus {
-		outline: none;
-		border-color: var(--accent);
+	.note {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: var(--text-muted);
 	}
-	.inline.invalid {
-		border-color: var(--danger-solid);
-	}
-	.url-field {
-		position: relative;
-	}
-	.url-field.shared .inline {
-		padding-right: 148px;
-	}
-	/* Sits inside the Email link field, at its right end. */
-	.used {
-		position: absolute;
-		top: 50%;
-		right: 7px;
-		transform: translateY(-50%);
-		display: inline-flex;
-	}
-	.used-badge {
+	/* Small grey chips naming the two buttons that use this address. */
+	.token {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		height: 22px;
-		padding: 0 8px;
-		border-radius: 6px;
-		background: var(--neutral-bg);
-		color: var(--neutral-text);
-		font-size: 12px;
+		height: 20px;
+		padding: 0 6px;
+		border-radius: 4px;
+		border: 1px solid var(--border-default);
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		font-weight: 500;
-		line-height: 1.5;
 		white-space: nowrap;
-		cursor: default;
-	}
-	.used-badge:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
 	}
 	.url-cell {
 		display: flex;
@@ -332,12 +312,14 @@
 		gap: 4px;
 		min-width: 0;
 	}
-	.err {
-		color: var(--danger-text);
-	}
 	.c-show {
 		display: flex;
 		justify-content: flex-start;
+	}
+	/* Left aligned, so the Actions header starts over the Edit button. */
+	.c-act {
+		display: flex;
+		gap: 4px;
 	}
 	.empty {
 		padding: 32px 20px;
@@ -359,7 +341,7 @@
 			gap: 4px;
 			grid-area: lead;
 		}
-		.row > input {
+		.row > .label {
 			grid-area: label;
 		}
 		.url-cell {
@@ -367,6 +349,9 @@
 		}
 		.c-show {
 			grid-area: show;
+		}
+		.c-act {
+			grid-area: del;
 		}
 	}
 </style>

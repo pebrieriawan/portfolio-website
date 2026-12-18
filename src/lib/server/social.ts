@@ -1,4 +1,5 @@
 import type { SocialLink } from '#lib/types.ts';
+import { sameLink } from '#lib/platforms.ts';
 import { db } from './db';
 
 export async function listSocialLinks(opts: { visibleOnly?: boolean } = {}): Promise<SocialLink[]> {
@@ -24,9 +25,13 @@ export async function addSocialLink(l: Pick<SocialLink, 'platform' | 'label' | '
 	return Number(res.lastInsertRowid);
 }
 
-export async function updateSocialLink(id: number, l: Partial<Pick<SocialLink, 'label' | 'url' | 'icon' | 'visible'>>) {
+export async function updateSocialLink(
+	id: number,
+	l: Partial<Pick<SocialLink, 'platform' | 'label' | 'url' | 'icon' | 'visible'>>
+) {
 	const sets: string[] = [];
 	const args: (string | number)[] = [];
+	if (l.platform !== undefined) (sets.push('platform = ?'), args.push(l.platform));
 	if (l.label !== undefined) (sets.push('label = ?'), args.push(l.label));
 	if (l.url !== undefined) (sets.push('url = ?'), args.push(l.url));
 	if (l.icon !== undefined) (sets.push('icon = ?'), args.push(l.icon));
@@ -44,6 +49,15 @@ export async function reorderSocialLinks(ids: number[]) {
 		ids.map((id, i) => ({ sql: 'UPDATE social_links SET position = ? WHERE id = ?', args: [i, id] })),
 		'write'
 	);
+}
+
+/** Why a link can't be saved next to the others, or null. Pass the link's own id when editing. */
+export function linkConflict(links: SocialLink[], link: { platform: string; url: string }, id?: number): string | null {
+	const others = links.filter((l) => l.id !== id);
+	if (link.platform === 'email' && others.some((l) => l.platform === 'email'))
+		return 'You already have an email link. Edit that one instead.';
+	if (others.some((l) => sameLink(l.url, link.url))) return 'This link is already in your list.';
+	return null;
 }
 
 /** The address from the first Email (mailto:) entry, used by Send email and Get in touch. */

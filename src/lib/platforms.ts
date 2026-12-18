@@ -46,7 +46,16 @@ export function platformById(id: string) {
 	return PLATFORMS.find((p) => p.id === id) ?? CUSTOM;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Name part: letters, digits and the usual symbols, with single dots only between them
+// (so "a.@b.com", ".a@b.com" and "a..b@c.com" fail). Domain: dot-separated parts that
+// start and end with a letter or digit, ending in a TLD of 2+ letters.
+const EMAIL =
+	/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
+
+/** True when the address looks like a real email address. */
+export function isEmail(address: string) {
+	return address.length <= 254 && EMAIL.test(address);
+}
 
 /** An error message for a link, or null when it's fine. */
 export function linkError(url: string, platform: Platform): string | null {
@@ -54,7 +63,7 @@ export function linkError(url: string, platform: Platform): string | null {
 	if (!value) return 'Add a link.';
 	if (platform.id === 'email') {
 		const address = value.replace(/^mailto:/i, '');
-		return EMAIL.test(address) ? null : 'Add your email address after mailto:';
+		return isEmail(address) ? null : 'Enter a valid email address after mailto:';
 	}
 	if (platform.prefix !== 'https://' && value.replace(/\/+$/, '') === platform.prefix.replace(/\/+$/, '')) {
 		return `Add your username after ${platform.prefix.replace(/^https?:\/\/(www\.)?/, '')}`;
@@ -68,4 +77,20 @@ export function normalizeLink(url: string, platform: Platform) {
 	const value = url.trim();
 	if (platform.id === 'email' && !/^mailto:/i.test(value)) return `mailto:${value}`;
 	return value;
+}
+
+/** For comparing two links: case and a trailing slash don't count. */
+export function sameLink(a: string, b: string) {
+	const key = (u: string) => u.trim().replace(/\/+$/, '').toLowerCase();
+	return key(a) === key(b);
+}
+
+/** How a link reads in the admin table: without https://, www. or mailto:. */
+export function displayLink(url: string) {
+	return url
+		.trim()
+		.replace(/^mailto:/i, '')
+		.replace(/^https?:\/\//i, '')
+		.replace(/^www\./i, '')
+		.replace(/\/+$/, '');
 }

@@ -133,7 +133,7 @@ Everything on the website changes from `/admin`, with no redeploy. Here is each 
 
 ### Social links
 
-**Type the link, get the button.** Pick a platform from the list or add a custom link. The link is checked as you type, and edits, logo changes and the *Show* switch save on their own. The Email link is also used by the *Send email* button and the *Get in touch* section.
+**Type the link, get the button.** Pick a platform from the list or add a custom link, and change it later with the pencil. The link is checked when you save, the same link can't be added twice, and there is one Email link, also used by the *Send email* and *Get in touch* buttons. Logo changes and the *Show* switch save on their own.
 
 <table align="center">
   <tr>
