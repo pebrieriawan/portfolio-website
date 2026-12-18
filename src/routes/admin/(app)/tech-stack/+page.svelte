@@ -58,8 +58,9 @@
 	{/snippet}
 </PageHeader>
 
-<Card title="Badges" description="Click × to remove a badge. Drag to change the order.">
-	<ul class="chips" bind:this={list}>
+<Card flush>
+	<div class="head" id="badges-label">Badges</div>
+	<ul class="chips" bind:this={list} aria-labelledby="badges-label">
 		{#each badges as b, i (b.id)}
 			<li
 				class="chip"
@@ -99,12 +100,26 @@
 {/if}
 
 <style>
+	/* Same grey header row as the Projects and Social links tables. */
+	.head {
+		display: flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 20px;
+		background: var(--bg-subtle);
+		border-bottom: 1px solid var(--border-default);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+	/* Badges flow across the whole card width. */
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
 		margin: 0;
-		padding: 0;
+		padding: 20px;
 		list-style: none;
 	}
 	.chip {
