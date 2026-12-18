@@ -76,7 +76,7 @@
 		<div class="thead" role="row">
 			<span role="columnheader" class="c-project">Project</span>
 			<span role="columnheader" class="c-vis">Visibility</span>
-			<span role="columnheader" class="c-date">Updated</span>
+			<span role="columnheader" class="c-date">Last updated</span>
 			<span role="columnheader" class="c-act">Actions</span>
 		</div>
 		<div bind:this={list} role="rowgroup">
@@ -144,7 +144,7 @@
 	.thead,
 	.row {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 120px 130px 92px;
+		grid-template-columns: minmax(0, 1fr) 120px 140px 92px;
 		align-items: center;
 		gap: 16px;
 		padding: 0 20px;
