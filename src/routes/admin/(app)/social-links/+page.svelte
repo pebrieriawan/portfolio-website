@@ -92,11 +92,12 @@
 <div class="table-wrap">
 <Card flush>
 	<div class="thead">
-		<span></span>
+		<span>Sort</span>
+		<span>Icon</span>
 		<span>Label</span>
 		<span>Link</span>
-		<span class="c-show">Show</span>
-		<span></span>
+		<span>Show</span>
+		<span>Actions</span>
 	</div>
 	<ul class="rows" bind:this={list}>
 		{#each links as link, i (link.id)}
@@ -207,9 +208,9 @@
 	.thead,
 	.row {
 		display: grid;
-		grid-template-columns: 76px minmax(0, 0.8fr) minmax(0, 1.6fr) 64px 32px;
+		grid-template-columns: 32px 40px minmax(0, 200px) minmax(0, 1fr) 56px 52px;
 		align-items: center;
-		gap: 12px;
+		gap: 16px;
 		padding: 0 20px;
 	}
 	.thead {
@@ -244,18 +245,17 @@
 	.row.slot > :global(*) {
 		visibility: hidden;
 	}
+	/* On wide screens the grip and the logo each sit in their own column (Sort, Icon). */
 	.lead {
-		display: flex;
-		align-items: center;
-		gap: 4px;
+		display: contents;
 	}
 	.grip {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 20px;
+		width: 24px;
 		height: 32px;
-		margin-left: -6px;
+		margin-left: -4px;
 		border-radius: 6px;
 		color: var(--text-muted);
 		cursor: grab;
@@ -337,7 +337,7 @@
 	}
 	.c-show {
 		display: flex;
-		justify-content: center;
+		justify-content: flex-start;
 	}
 	.empty {
 		padding: 32px 20px;
@@ -350,9 +350,13 @@
 		.row {
 			grid-template-columns: 76px minmax(0, 1fr) auto;
 			grid-template-areas: 'lead label show' 'url url del';
+			gap: 12px;
 			padding: 12px 16px;
 		}
 		.lead {
+			display: flex;
+			align-items: center;
+			gap: 4px;
 			grid-area: lead;
 		}
 		.row > input {

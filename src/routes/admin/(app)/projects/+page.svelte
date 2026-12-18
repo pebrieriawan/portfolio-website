@@ -74,6 +74,8 @@
 <Card flush>
 	<div class="table" role="table" aria-label="Projects">
 		<div class="thead" role="row">
+			<span role="columnheader">Sort</span>
+			<span role="columnheader">Icon</span>
 			<span role="columnheader" class="c-project">Project</span>
 			<span role="columnheader" class="c-vis">Visibility</span>
 			<span role="columnheader" class="c-date">Last updated</span>
@@ -82,7 +84,7 @@
 		<div bind:this={list} role="rowgroup">
 			{#each rows as p, i (p.id)}
 				<div class="row" class:slot={sortable.dragging === i} role="row" data-sort-item animate:flip={{ duration: 180 }}>
-					<div class="c-project" role="cell">
+					<div class="c-sort" role="cell">
 						<button
 							type="button"
 							class="grip"
@@ -93,7 +95,11 @@
 						>
 							<GripVertical size={16} />
 						</button>
+					</div>
+					<div class="c-icon" role="cell">
 						<IconTile icon={p.icon} svg={p.iconSvg} />
+					</div>
+					<div class="c-project" role="cell">
 						<div class="text">
 							<a class="title" href="/admin/projects/{p.id}">{p.title}</a>
 							<span class="desc">{p.description}</span>
@@ -144,7 +150,7 @@
 	.thead,
 	.row {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 120px 140px 92px;
+		grid-template-columns: 32px 40px minmax(0, 1fr) 120px 140px 68px;
 		align-items: center;
 		gap: 16px;
 		padding: 0 20px;
@@ -181,19 +187,23 @@
 	.row.slot > * {
 		opacity: 0;
 	}
+	.c-sort,
+	.c-icon {
+		display: flex;
+		align-items: center;
+	}
 	.c-project {
 		display: flex;
 		align-items: center;
-		gap: 12px;
 		min-width: 0;
 	}
 	.grip {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 20px;
+		width: 24px;
 		height: 32px;
-		margin-left: -6px;
+		margin-left: -4px;
 		border-radius: 6px;
 		color: var(--text-muted);
 		cursor: grab;
@@ -228,13 +238,11 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	/* Left aligned, so the Actions header starts over the Edit button. */
 	.c-act {
 		display: flex;
-		justify-content: flex-end;
+		justify-content: flex-start;
 		gap: 4px;
-	}
-	.thead .c-act {
-		justify-content: flex-end;
 	}
 	.empty {
 		padding: 32px 20px;
@@ -245,7 +253,8 @@
 			display: none;
 		}
 		.row {
-			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-columns: 32px 40px minmax(0, 1fr) auto;
+			gap: 12px;
 			padding: 12px 16px;
 		}
 		.c-date,
