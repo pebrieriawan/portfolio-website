@@ -13,6 +13,7 @@
 	import Toggle from '#lib/components/ui/Toggle.svelte';
 	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
+	import LinkIcon from '#lib/components/icons/Link.svelte';
 	import { Sortable } from '#lib/sortable.svelte.ts';
 	import { api } from '#lib/actions.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -126,15 +127,30 @@
 					onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
 				/>
 				<div class="url-cell">
-					<input
-						class="inline"
-						class:invalid={!!link.error}
-						aria-label="Link"
-						bind:value={link.url}
-						onblur={() => saveField(link, 'url')}
-						onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-						oninput={() => (link.error = null)}
-					/>
+					<div class="url-field" class:shared={link.platform === 'email'}>
+						<input
+							class="inline"
+							class:invalid={!!link.error}
+							aria-label="Link"
+							bind:value={link.url}
+							onblur={() => saveField(link, 'url')}
+							onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+							oninput={() => (link.error = null)}
+						/>
+						{#if link.platform === 'email'}
+							<span class="used">
+								<Tooltip text="Also used by Send email and Get in touch." placement="top">
+									<button
+										type="button"
+										class="used-badge"
+										aria-label="Used in 3 places. Also used by Send email and Get in touch."
+									>
+										<LinkIcon size={12} />Used in 3 places
+									</button>
+								</Tooltip>
+							</span>
+						{/if}
+					</div>
 					{#if link.error}<span class="err t-caption">{link.error}</span>{/if}
 				</div>
 				<div class="c-show">
@@ -157,7 +173,6 @@
 		{/each}
 	</ul>
 </Card>
-<p class="t-caption muted">Email is also used by the Send email and Get in touch buttons.</p>
 </div>
 
 {#if adding}
@@ -277,6 +292,39 @@
 	}
 	.inline.invalid {
 		border-color: var(--danger-solid);
+	}
+	.url-field {
+		position: relative;
+	}
+	.url-field.shared .inline {
+		padding-right: 148px;
+	}
+	/* Sits inside the Email link field, at its right end. */
+	.used {
+		position: absolute;
+		top: 50%;
+		right: 7px;
+		transform: translateY(-50%);
+		display: inline-flex;
+	}
+	.used-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		height: 22px;
+		padding: 0 8px;
+		border-radius: 6px;
+		background: var(--neutral-bg);
+		color: var(--neutral-text);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.5;
+		white-space: nowrap;
+		cursor: default;
+	}
+	.used-badge:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 	.url-cell {
 		display: flex;
