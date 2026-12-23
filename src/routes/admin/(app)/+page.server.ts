@@ -1,5 +1,5 @@
 import { listProjects } from '#lib/server/projects.ts';
-import { firstVisitDay, overviewDays, sourceName } from '#lib/server/stats.ts';
+import { firstVisitDay, overviewDays, sourceCounts, sourceName } from '#lib/server/stats.ts';
 import { listShortLinks } from '#lib/server/shortlinks.ts';
 import { iconSvg, withIcons } from '#lib/server/icons.ts';
 import { MAIN_APPS, SHORT_PRESETS } from '#lib/sources.ts';
@@ -20,14 +20,15 @@ function sourceIcon(key: string, shortIcons: Map<string, string>): string {
 	return 'app:globe';
 }
 
-export async function load() {
+export async function load({ url }) {
 	// A year of days: the chart groups them into 7 days, 30 days or 52 weeks, and the
 	// badges compare with the period before.
-	const [days, firstVisit, shortLinks, projects] = await Promise.all([
+	const [days, firstVisit, shortLinks, projects, allTime] = await Promise.all([
 		overviewDays(364),
 		firstVisitDay(),
 		listShortLinks(),
-		listProjects({ publishedOnly: true })
+		listProjects({ publishedOnly: true }),
+		sourceCounts()
 	]);
 
 	const shortNames = new Map(shortLinks.map((l) => [l.slug, l.name]));
@@ -40,6 +41,7 @@ export async function load() {
 			return [key, { name: sourceName(key, shortNames), icon, iconSvg: iconSvg(icon) }];
 		})
 	);
+	const visitsAllTime = new Map(allTime.map((s) => [s.source, s.count]));
 
 	return {
 		days,
@@ -47,6 +49,12 @@ export async function load() {
 		sources,
 		/** Short links in Get link, newest first: they show in Top sources even at 0 visits. */
 		shortKeys: shortLinks.map((l) => `short:${l.slug}`),
-		projects: withIcons(projects.map((p) => ({ id: p.id, title: p.title, icon: p.icon })))
+		projects: withIcons(projects.map((p) => ({ id: p.id, title: p.title, icon: p.icon }))),
+		tracking: {
+			host: url.host,
+			apps: withIcons(MAIN_APPS),
+			presets: withIcons(SHORT_PRESETS),
+			links: withIcons(shortLinks.map((l) => ({ ...l, visits: visitsAllTime.get(`short:${l.slug}`) ?? 0 })))
+		}
 	};
 }
