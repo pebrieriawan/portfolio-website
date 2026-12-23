@@ -26,5 +26,11 @@ export const env = {
 	},
 	get adminPassword() {
 		return read('ADMIN_PASSWORD');
+	},
+	get githubUsername() {
+		return read('GITHUB_USERNAME');
+	},
+	get githubToken() {
+		return read('GITHUB_TOKEN');
 	}
 };
