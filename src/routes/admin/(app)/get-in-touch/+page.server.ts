@@ -1,0 +1,34 @@
+import { fail } from '@sveltejs/kit';
+import { getSettings, saveSettings } from '#lib/server/settings.ts';
+import { bookingLink } from '#lib/booking.ts';
+
+export async function load() {
+	const { contact } = await getSettings();
+	return { contact };
+}
+
+export const actions = {
+	/** Message and link text, from the Book a call card. */
+	save: async ({ request }) => {
+		const form = await request.formData();
+		const get = (k: string) => String(form.get(k) ?? '').trim();
+		const { contact } = await getSettings();
+		const message = get('message').slice(0, 120);
+		const linkText = get('linkText').slice(0, 40);
+		const errors: Record<string, string> = {};
+		if (contact.bookingUrl && !linkText) errors.linkText = 'Add the text for the link.';
+		if (Object.keys(errors).length) return fail(400, { errors });
+		await saveSettings('contact', { ...contact, message, linkText });
+		return { saved: true };
+	},
+
+	/** The booking link, edited in place and saved on its own. An empty one hides the section. */
+	link: async ({ request }) => {
+		const raw = String((await request.formData()).get('bookingUrl') ?? '');
+		const bookingUrl = bookingLink(raw);
+		if (bookingUrl === null) return fail(400, { message: 'Enter a valid link.' });
+		const { contact } = await getSettings();
+		await saveSettings('contact', { ...contact, bookingUrl });
+		return { link: true };
+	}
+};
