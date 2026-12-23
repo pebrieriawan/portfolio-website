@@ -3,6 +3,7 @@
 	import TechStack from '#lib/components/site/TechStack.svelte';
 	import Projects from '#lib/components/site/Projects.svelte';
 	import FindMe from '#lib/components/site/FindMe.svelte';
+	import Contact from '#lib/components/site/Contact.svelte';
 
 	let { data } = $props();
 	const s = $derived(data.settings);
@@ -25,4 +26,8 @@
 
 {#if s.sections.findMe && data.socialLinks.length}
 	<FindMe links={data.socialLinks} />
+{/if}
+
+{#if s.sections.contact && s.contact.bookingUrl}
+	<Contact contact={s.contact} hours={null} />
 {/if}
