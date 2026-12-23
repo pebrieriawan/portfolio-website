@@ -1,19 +1,30 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { untrack } from 'svelte';
+	import { invalidateAll } from '$app/navigation';
+	import { onMount, untrack } from 'svelte';
+	import { fly } from 'svelte/transition';
 	import Save from '#lib/components/icons/Save.svelte';
 	import Pencil from '#lib/components/icons/Pencil.svelte';
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Calendar from '#lib/components/icons/Calendar.svelte';
+	import Clock from '#lib/components/icons/Clock.svelte';
+	import Key from '#lib/components/icons/Key.svelte';
+	import Power from '#lib/components/icons/Power.svelte';
+	import Refresh from '#lib/components/icons/Refresh.svelte';
+	import AlertTriangle from '#lib/components/icons/AlertTriangle.svelte';
 	import CalLogo from '#lib/components/icons/CalLogo.svelte';
+	import AvailabilityModal from '#lib/components/admin/AvailabilityModal.svelte';
+	import CalKeyModal from '#lib/components/admin/CalKeyModal.svelte';
+	import RemoveModal from '#lib/components/admin/RemoveModal.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import SaveBar from '#lib/components/admin/SaveBar.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
-	import { postAction, problem } from '#lib/actions.ts';
+	import { api, postAction, problem } from '#lib/actions.ts';
 	import { afterSave, onlyChanged } from '#lib/form-changes.ts';
+	import { hoursText, type Hours, type HoursBlock } from '#lib/availability.ts';
 	import { shortBookingLink } from '#lib/booking.ts';
 	import { showFirstError } from '#lib/focus.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -58,7 +69,70 @@
 		if (link === sent) editing = false;
 		toast(sent.trim() ? 'Booking link saved' : 'Booking link removed');
 	}
+
+	// Availability: kept on Cal.com. The last known hours show until Cal.com answers.
+	let hours = $state<Hours | null>(untrack(() => data.hours));
+	let checking = $state(untrack(() => data.connected));
+	let calError = $state<string | null>(null);
+	/** Cal.com refused the key, so only the key can be changed. */
+	let keyRefused = $state(false);
+	let calMenu = $state(false);
+	let editingKey = $state(false);
+	let disconnecting = $state(false);
+	let retrying = $state(false);
+	let editingHours = $state(false);
+
+	async function checkHours() {
+		retrying = !!calError;
+		checking = true;
+		calError = null;
+		keyRefused = false;
+		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'GET');
+		if (res.ok) hours = res.data.hours;
+		else if (res.status === 401) calError = 'Sign in again';
+		else {
+			keyRefused = res.data?.reason === 'key';
+			calError = keyRefused ? 'API key not accepted' : "Can't reach Cal.com";
+		}
+		checking = false;
+	}
+	onMount(() => {
+		if (data.connected) checkHours();
+	});
+
+	async function saveHours(block: HoursBlock) {
+		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'PUT', block);
+		if (!res.ok) {
+			return res.data?.reason === 'key' || res.status === 401 || res.status === 0 ? res.message : "Couldn't save. Try again.";
+		}
+		hours = res.data.hours;
+		editingHours = false;
+		toast('Changes saved');
+		return null;
+	}
+
+	async function saveKey(key: string) {
+		const first = !data.connected;
+		const res = await api<{ hours: Hours | null }>('/admin/api/cal-key', 'PUT', { key });
+		if (!res.ok) return res.message;
+		hours = res.data.hours;
+		calError = null;
+		keyRefused = checking = editingKey = false;
+		toast(first ? 'Connected' : 'API key changed');
+		await invalidateAll();
+		return null;
+	}
+	async function disconnect() {
+		const res = await api('/admin/api/cal-key', 'DELETE');
+		if (!res.ok) return toast(res.message, 'error');
+		hours = calError = null;
+		keyRefused = checking = false;
+		toast('Disconnected');
+		await invalidateAll();
+	}
 </script>
+
+<svelte:window onclick={() => (calMenu = false)} onkeydown={(e) => e.key === 'Escape' && (calMenu = false)} />
 
 <UnsavedGuard dirty={dirty || (editing && link !== data.contact.bookingUrl)} />
 
@@ -158,6 +232,70 @@
 					</div>
 				{/if}
 			</Card>
+
+			<Card title="Availability" description="When you can take calls.">
+				<div class="item">
+					<span class="tile" class:alert={!!calError} aria-hidden="true">
+						{#if calError}<AlertTriangle size={20} />{:else}<Clock size={20} />{/if}
+					</span>
+					<div class="item-text" aria-live="polite">
+						{#if data.connected}
+							<span class="item-name" title={hours ? hoursText(hours) : undefined}>{hours ? hoursText(hours) : 'No hours yet'}</span>
+							<span class="t-caption status" class:muted={!calError} class:danger={!!calError}>
+								{#if checking}Checking Cal.com...{:else if calError}{calError}{:else if hours}Synced with Cal.com{:else}Not shown on your site{/if}
+							</span>
+						{:else}
+							<span class="item-name">Not connected yet</span>
+							<span class="t-caption status muted">Add your API key</span>
+						{/if}
+					</div>
+					{#if !data.connected}
+						<Button size="sm" class="edit-btn" aria-label="Connect Cal.com" onclick={() => (editingKey = true)}>
+							<Plus size={16} />
+							<span class="edit-text">Connect</span>
+						</Button>
+					{:else if (calError && !keyRefused) || (checking && retrying)}
+						<Button size="sm" class="edit-btn" aria-label="Retry Cal.com" loading={checking} onclick={checkHours}>
+							{#if !checking}<Refresh size={16} />{/if}
+							<span class="edit-text">Retry</span>
+						</Button>
+					{:else}
+						<div class="menu-wrap">
+							<Button
+								size="sm"
+								class="edit-btn"
+								aria-label="Edit availability"
+								aria-haspopup="menu"
+								aria-expanded={calMenu}
+								loading={checking}
+								onclick={(e: MouseEvent) => {
+									e.stopPropagation();
+									calMenu = !calMenu;
+								}}
+							>
+								{#if !checking}<Pencil size={16} />{/if}
+								<span class="edit-text">Edit</span>
+							</Button>
+							{#if calMenu}
+								<div class="menu" role="menu" transition:fly={{ y: -4, duration: 140 }}>
+									{#if !keyRefused}
+										<button type="button" role="menuitem" onclick={() => (editingHours = true)}>
+											<Clock size={16} strokeWidth={1.8} />
+											{hours ? 'Edit hours' : 'Add hours'}
+										</button>
+									{/if}
+									<button type="button" role="menuitem" onclick={() => (editingKey = true)}>
+										<Key size={16} strokeWidth={1.8} /> Change API key
+									</button>
+									<button type="button" role="menuitem" class="danger" onclick={() => (disconnecting = true)}>
+										<Power size={16} strokeWidth={1.8} /> Disconnect
+									</button>
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			</Card>
 		</div>
 
 		<Card title="Book a call" description="Shown at the bottom of your home page." gap={20}>
@@ -194,6 +332,25 @@
 		</Button>
 	</SaveBar>
 </form>
+
+{#if editingHours}
+	<AvailabilityModal {hours} onsave={saveHours} onclose={() => (editingHours = false)} />
+{/if}
+
+{#if editingKey}
+	<CalKeyModal current={data.keyEnd} onsave={saveKey} onclose={() => (editingKey = false)} />
+{/if}
+
+{#if disconnecting}
+	<RemoveModal
+		title="Disconnect Cal.com?"
+		description="Your hours will no longer show on your site."
+		action="Disconnect"
+		plain
+		onremove={disconnect}
+		onclose={() => (disconnecting = false)}
+	/>
+{/if}
 
 <style>
 	.page {
@@ -243,6 +400,21 @@
 		color: #fff;
 		overflow: hidden;
 	}
+	.tile.alert,
+	.status.danger {
+		color: var(--danger-text);
+	}
+	.status {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.item-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
 	.item-name {
 		font-size: 13px;
 		font-weight: 500;
@@ -255,6 +427,49 @@
 		text-decoration: underline;
 	}
 	/* The same menu as the CV card in Profile. */
+	.menu-wrap {
+		position: relative;
+		flex: none;
+	}
+	.menu {
+		position: absolute;
+		top: calc(100% + 6px);
+		right: 0;
+		z-index: 20;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		width: 220px;
+		padding: 6px;
+		border-radius: 10px;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
+		box-shadow: var(--shadow-pop);
+	}
+	.menu button {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 40px;
+		padding: 0 10px;
+		border-radius: 6px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--text-primary);
+		text-align: left;
+	}
+	.menu button:not(.danger) :global(svg) {
+		color: var(--text-secondary);
+	}
+	.menu button:hover {
+		background: var(--bg-subtle);
+	}
+	.menu button.danger {
+		color: var(--danger-text);
+	}
+	.menu button.danger:hover {
+		background: var(--danger-bg);
+	}
 	/* The same edit row as the Email card in Profile. */
 	.link-row {
 		display: flex;

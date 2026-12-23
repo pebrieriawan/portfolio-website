@@ -1,10 +1,19 @@
 import { fail } from '@sveltejs/kit';
 import { getSettings, updateSettings } from '#lib/server/settings.ts';
+import { calKey } from '#lib/server/cal-key.ts';
 import { bookingLink } from '#lib/booking.ts';
 
 export async function load() {
-	const { contact } = await getSettings();
-	return { contact };
+	const { contact, availability } = await getSettings();
+	// The page shows the last known hours first, then checks Cal.com itself.
+	const key = await calKey();
+	return {
+		contact,
+		connected: !!key,
+		// Only its last characters ever leave the server.
+		keyEnd: key?.end ?? null,
+		hours: availability.hours
+	};
 }
 
 export const actions = {

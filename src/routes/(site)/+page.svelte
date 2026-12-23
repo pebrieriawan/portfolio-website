@@ -58,5 +58,5 @@
 {/if}
 
 {#if s.sections.contact && s.contact.bookingUrl}
-	<Contact contact={s.contact} hours={null} />
+	<Contact contact={s.contact} hours={data.hours} />
 {/if}

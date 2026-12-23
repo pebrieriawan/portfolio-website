@@ -33,5 +33,9 @@ export const env = {
 	},
 	get githubToken() {
 		return read('GITHUB_TOKEN');
+	},
+	/** Locks the keys that are added in the admin. */
+	get secretKey() {
+		return read('SECRET_KEY');
 	}
 };
