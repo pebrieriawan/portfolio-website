@@ -15,7 +15,7 @@ export function readId(value: string): number {
 }
 
 /**
- * The visitor's IP address. Behind a proxy such as Azure App Service the forwarded
+ * The visitor's IP address. Behind a proxy the forwarded
  * address can carry a port ("1.2.3.4:5678"), which is dropped so one person counts once.
  */
 export function clientIp(getClientAddress: () => string): string {
