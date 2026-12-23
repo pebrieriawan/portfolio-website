@@ -88,7 +88,7 @@ const schema = [
 
 function getClient(): Client {
 	if (!client) {
-		// A local database file needs its folder, e.g. /home/data on Azure App Service.
+		// A local database file needs its folder, e.g. /var/data on a host with a disk.
 		if (env.databaseUrl.startsWith('file:')) {
 			mkdirSync(dirname(env.databaseUrl.replace(/^file:(\/\/)?/, '')), { recursive: true });
 		}
