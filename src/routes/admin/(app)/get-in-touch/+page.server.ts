@@ -1,10 +1,12 @@
 import { fail } from '@sveltejs/kit';
 import { getSettings, saveSettings } from '#lib/server/settings.ts';
+import { calConnected } from '#lib/server/cal.ts';
 import { bookingLink } from '#lib/booking.ts';
 
 export async function load() {
-	const { contact } = await getSettings();
-	return { contact };
+	const { contact, availability, site } = await getSettings();
+	// The page shows the last known hours first, then checks Cal.com itself.
+	return { contact, connected: calConnected(), hours: availability.hours, zone: site.timeZone };
 }
 
 export const actions = {

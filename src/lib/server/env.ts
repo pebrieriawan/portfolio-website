@@ -32,5 +32,8 @@ export const env = {
 	},
 	get githubToken() {
 		return read('GITHUB_TOKEN');
+	},
+	get calApiKey() {
+		return read('CAL_API_KEY');
 	}
 };

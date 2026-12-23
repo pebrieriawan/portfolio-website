@@ -1,18 +1,23 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import Save from '#lib/components/icons/Save.svelte';
 	import Pencil from '#lib/components/icons/Pencil.svelte';
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Calendar from '#lib/components/icons/Calendar.svelte';
+	import Clock from '#lib/components/icons/Clock.svelte';
+	import Refresh from '#lib/components/icons/Refresh.svelte';
+	import AlertTriangle from '#lib/components/icons/AlertTriangle.svelte';
 	import CalLogo from '#lib/components/icons/CalLogo.svelte';
+	import AvailabilityModal from '#lib/components/admin/AvailabilityModal.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
 	import SaveBar from '#lib/components/admin/SaveBar.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
-	import { postAction } from '#lib/actions.ts';
+	import { api, postAction } from '#lib/actions.ts';
+	import { hoursText, zoneName, type Hours, type HoursBlock } from '#lib/availability.ts';
 	import { shortBookingLink } from '#lib/booking.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
@@ -53,6 +58,38 @@
 		}
 		editing = false;
 		toast(link.trim() ? 'Booking link saved' : 'Booking link removed');
+	}
+
+	// Availability: kept on Cal.com. The last known hours show until Cal.com answers.
+	let hours = $state<Hours | null>(untrack(() => data.hours));
+	let checking = $state(untrack(() => data.connected));
+	let calError = $state<string | null>(null);
+	let retrying = $state(false);
+	let editingHours = $state(false);
+	const zone = $derived(hours?.timeZone ?? data.zone);
+
+	async function checkHours() {
+		retrying = !!calError;
+		checking = true;
+		calError = null;
+		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'GET').catch(() => null);
+		if (res?.ok) hours = res.data.hours;
+		else calError = res?.data?.reason === 'key' ? 'API key not accepted' : "Can't reach Cal.com";
+		checking = false;
+	}
+	onMount(() => {
+		if (data.connected) checkHours();
+	});
+
+	async function saveHours(block: HoursBlock) {
+		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'PUT', block).catch(() => null);
+		if (!res?.ok) {
+			return res?.data?.reason === 'key' ? res.message : "Couldn't save to Cal.com. Try again.";
+		}
+		hours = res.data.hours;
+		editingHours = false;
+		toast('Changes saved');
+		return null;
 	}
 </script>
 
@@ -149,6 +186,42 @@
 					</div>
 				{/if}
 			</Card>
+
+			<Card title="Availability" description="When you can take calls, in {zoneName(zone)}.">
+				<div class="item">
+					<span class="tile" class:alert={!!calError} aria-hidden="true">
+						{#if calError}<AlertTriangle size={20} />{:else}<Clock size={20} />{/if}
+					</span>
+					<div class="item-text" aria-live="polite">
+						{#if data.connected}
+							<span class="item-name" title={hours ? hoursText(hours) : undefined}>{hours ? hoursText(hours) : 'No hours yet'}</span>
+							<span class="t-caption status" class:muted={!calError} class:danger={!!calError}>
+								{#if checking}Checking Cal.com...{:else if calError}{calError}{:else if hours}Synced with Cal.com{:else}Not shown on your site{/if}
+							</span>
+						{:else}
+							<span class="item-name">Not connected yet</span>
+							<span class="t-caption status muted">Set CAL_API_KEY to show your hours</span>
+						{/if}
+					</div>
+					{#if calError || (checking && retrying)}
+						<Button size="sm" class="edit-btn" aria-label="Retry Cal.com" loading={checking} onclick={checkHours}>
+							{#if !checking}<Refresh size={16} />{/if}
+							<span class="edit-text">Retry</span>
+						</Button>
+					{:else if data.connected}
+						<Button
+							size="sm"
+							class="edit-btn"
+							aria-label={hours ? 'Edit availability' : 'Add availability'}
+							loading={checking}
+							onclick={() => (editingHours = true)}
+						>
+							{#if !checking}{#if hours}<Pencil size={16} />{:else}<Plus size={16} />{/if}{/if}
+							<span class="edit-text">{hours ? 'Edit' : 'Add'}</span>
+						</Button>
+					{/if}
+				</div>
+			</Card>
 		</div>
 
 		<Card title="Book a call" description="Shown at the bottom of your home page." gap={20}>
@@ -181,6 +254,10 @@
 		</Button>
 	</SaveBar>
 </form>
+
+{#if editingHours}
+	<AvailabilityModal {hours} timeZone={zone} onsave={saveHours} onclose={() => (editingHours = false)} />
+{/if}
 
 <style>
 	.page {
@@ -229,6 +306,21 @@
 		background: #292929;
 		color: #fff;
 		overflow: hidden;
+	}
+	.tile.alert,
+	.status.danger {
+		color: var(--danger-text);
+	}
+	.status {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.item-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
 	}
 	.item-name {
 		font-size: 13px;
