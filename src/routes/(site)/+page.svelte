@@ -2,6 +2,7 @@
 	import Hero from '#lib/components/site/Hero.svelte';
 	import TechStack from '#lib/components/site/TechStack.svelte';
 	import Projects from '#lib/components/site/Projects.svelte';
+	import FindMe from '#lib/components/site/FindMe.svelte';
 
 	let { data } = $props();
 	const s = $derived(data.settings);
@@ -20,4 +21,8 @@
 
 {#if s.sections.projects && data.projects.length}
 	<Projects projects={data.projects} />
+{/if}
+
+{#if s.sections.findMe && data.socialLinks.length}
+	<FindMe links={data.socialLinks} />
 {/if}
