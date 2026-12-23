@@ -3,13 +3,14 @@
 	import ExternalLink from '#lib/components/icons/ExternalLink.svelte';
 	import type { Project } from '#lib/types.ts';
 	import { isGithubUrl } from '#lib/project-source.ts';
+	import { sendCount } from '#lib/track.ts';
 
 	let { project }: { project: Project & { iconSvg: string | null } } = $props();
 
 	// Counts the click for Top projects in the admin. The link opens as usual.
 	function track(e: MouseEvent) {
 		if (e.button > 1) return;
-		navigator.sendBeacon?.(`/api/click?project=${project.id}`);
+		sendCount(`/api/click?project=${project.id}`);
 	}
 	const isGithub = $derived(isGithubUrl(project.githubUrl));
 </script>

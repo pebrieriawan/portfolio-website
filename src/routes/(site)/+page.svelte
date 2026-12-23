@@ -4,9 +4,13 @@
 	import Projects from '#lib/components/site/Projects.svelte';
 	import FindMe from '#lib/components/site/FindMe.svelte';
 	import Contact from '#lib/components/site/Contact.svelte';
+	import { reportVisit } from '#lib/track.ts';
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 
 	let { data } = $props();
-	import { page } from '$app/state';
+
+	onMount(reportVisit);
 
 	const s = $derived(data.settings);
 	const url = $derived(page.url.origin + '/');

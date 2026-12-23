@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { getSettings } from '#lib/server/settings.ts';
 import { getFile } from '#lib/server/files.ts';
 
-/** Anyone can download the CV. */
+/** Anyone can download the CV. The button on the home page counts it, see api/click. */
 export async function GET() {
 	const { profile } = await getSettings();
 	const file = profile.cvFileId ? await getFile(profile.cvFileId) : null;
