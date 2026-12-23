@@ -36,7 +36,9 @@
 	};
 	const crumbs = $derived(
 		(page.status === 404
-			? ['General', 'Not found']
+			? page.route.id === '/admin/(app)/projects/[id]'
+				? ['Content', 'Projects', 'Not found']
+				: ['General', 'Not found']
 			: page.url.searchParams.has('repos')
 				? ['Content', 'Projects', 'Review import']
 				: (crumbsFor[page.route.id ?? ''] ?? ['Admin'])

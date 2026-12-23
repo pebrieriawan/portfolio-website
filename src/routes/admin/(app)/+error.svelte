@@ -3,20 +3,23 @@
 	import Button from '#lib/components/ui/Button.svelte';
 
 	const missing = $derived(page.status === 404);
+	const project = $derived(missing && page.route.id === '/admin/(app)/projects/[id]');
 </script>
 
 <section class="error">
 	<p class="t-label-section">Error {page.status}</p>
-	<h1 class="t-display">{missing ? 'Page not found' : 'Something went wrong'}</h1>
+	<h1 class="t-display">{project ? 'Project not found' : missing ? 'Page not found' : 'Something went wrong'}</h1>
 	<p class="t-body text">
-		{#if missing}
+		{#if project}
+			It may have been deleted, or the address was typed wrong.
+		{:else if missing}
 			It may have moved, or the address was typed wrong.
 		{:else}
 			The page couldn't load. Try again in a moment.
 		{/if}
 	</p>
 	<div class="actions">
-		<Button variant="primary" href="/admin">Back to overview</Button>
+		<Button variant="primary" href={project ? '/admin/projects' : '/admin'}>{project ? 'Back to projects' : 'Back to overview'}</Button>
 	</div>
 </section>
 
