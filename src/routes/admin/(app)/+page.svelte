@@ -5,6 +5,8 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import OverviewChart, { type ChartPoint } from '#lib/components/admin/OverviewChart.svelte';
 	import TopListModal from '#lib/components/admin/TopListModal.svelte';
+	import GetLinkModal from '#lib/components/admin/GetLinkModal.svelte';
+	import { page } from '$app/state';
 	import { callName } from '#lib/names.ts';
 	import { clockIn, greeting } from '#lib/timezones.ts';
 
@@ -37,6 +39,7 @@
 
 	let range = $state<Range>('30d');
 	let metric = $state<Metric>('visitors');
+	let tracking = $state(false);
 	let viewAll = $state<'sources' | 'projects' | null>(null);
 
 	const r = $derived(ranges.find((x) => x.id === range)!);
@@ -247,6 +250,7 @@
 				</button>
 			{/each}
 		</div>
+		<button type="button" class="get-link" onclick={() => (tracking = true)}><LinkIcon size={16} strokeWidth={1.5} /> Get link</button>
 	</div>
 </header>
 
@@ -318,6 +322,17 @@
 	/>
 {/if}
 
+{#if tracking}
+	<GetLinkModal
+		origin={page.url.origin}
+		host={data.tracking.host}
+		apps={data.tracking.apps}
+		presets={data.tracking.presets}
+		links={data.tracking.links}
+		onclose={() => (tracking = false)}
+	/>
+{/if}
+
 <style>
 	.head {
 		display: flex;
@@ -369,6 +384,23 @@
 		background: var(--bg-surface);
 		border-color: var(--border-default);
 		color: var(--text-primary);
+	}
+	.get-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		padding: 0 14px;
+		border-radius: 8px;
+		background: var(--bg-inverse);
+		color: var(--text-inverse);
+		font-size: 13px;
+		font-weight: 500;
+		white-space: nowrap;
+		transition: opacity 0.15s ease;
+	}
+	.get-link:hover {
+		opacity: 0.88;
 	}
 	.cards {
 		display: flex;
@@ -607,6 +639,16 @@
 		.range button {
 			height: 28px;
 			padding: 0 8px;
+		}
+		.get-link {
+			gap: 6px;
+			height: 34px;
+			padding: 0 10px;
+			font-size: 12px;
+		}
+		.get-link :global(svg) {
+			width: 14px;
+			height: 14px;
 		}
 		.tab {
 			padding: 16px 8px 14px 12px;
