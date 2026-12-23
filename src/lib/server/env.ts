@@ -20,5 +20,11 @@ export const env = {
 	},
 	get databaseAuthToken() {
 		return read('DATABASE_AUTH_TOKEN');
+	},
+	get adminEmail() {
+		return read('ADMIN_EMAIL');
+	},
+	get adminPassword() {
+		return read('ADMIN_PASSWORD');
 	}
 };
