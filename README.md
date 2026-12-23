@@ -121,18 +121,11 @@ cp .env.example .env
 ## Guides
 
 <table>
-  <tbody>
-  <tr>
-    <td width="500" valign="top"><b><a href="docs/admin.md">Admin guide</a></b><br>What every admin page does</td>
-    <td width="500" valign="top"><b><a href="docs/configuration.md">Configuration</a></b><br>All settings, Cal.com and the password</td>
-  </tr>
-  </tbody>
-  <tbody>
-  <tr>
-    <td width="500" valign="top"><b><a href="docs/deployment.md">Deployment</a></b><br>Putting the site online</td>
-    <td width="500" valign="top"><b><a href="docs/privacy.md">Privacy</a></b><br>What is stored, and how it is protected</td>
-  </tr>
-  </tbody>
+  <tbody><tr><th width="28%" align="left">Guide</th><th width="2000" align="left">What it covers</th></tr></tbody>
+  <tbody><tr><td><a href="docs/admin.md">Admin guide</a></td><td>What every admin page does</td></tr></tbody>
+  <tbody><tr><td><a href="docs/configuration.md">Configuration</a></td><td>All settings, Cal.com and the password</td></tr></tbody>
+  <tbody><tr><td><a href="docs/deployment.md">Deployment</a></td><td>Putting the site online</td></tr></tbody>
+  <tbody><tr><td><a href="docs/privacy.md">Privacy</a></td><td>What is stored, and how it is protected</td></tr></tbody>
 </table>
 
 ## License
