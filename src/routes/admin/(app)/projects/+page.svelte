@@ -2,6 +2,7 @@
 	import { flip } from 'svelte/animate';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
+	import ImportModal from '#lib/components/admin/ImportModal.svelte';
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Pencil from '#lib/components/icons/Pencil.svelte';
 	import Trash from '#lib/components/icons/Trash.svelte';
@@ -41,6 +42,11 @@
 		}
 	});
 
+	let importOpen = $state(false);
+	function closeImport() {
+		importOpen = false;
+	}
+
 	/** The project the window is asking about. */
 	let toDelete = $state<Row | null>(null);
 	async function remove(project: Row) {
@@ -59,6 +65,7 @@
 
 <PageHeader title="Projects" subtitle="Manage the projects visitors see on your site.">
 	{#snippet actions()}
+		<Button onclick={() => (importOpen = true)}><Github size={16} /> Import from GitHub</Button>
 		<Button variant="primary" href="/admin/projects/new"><Plus size={16} /> Add project</Button>
 	{/snippet}
 </PageHeader>
@@ -129,11 +136,15 @@
 					</div>
 				</div>
 			{:else}
-				<div class="empty t-small muted">No projects yet. Add one to show it on your site.</div>
+				<div class="empty t-small muted">No projects yet. Add one, or import your repositories from GitHub.</div>
 			{/each}
 		</div>
 	</div>
 </Card>
+
+{#if importOpen}
+	<ImportModal onclose={closeImport} />
+{/if}
 
 {#if toDelete}
 	{@const project = toDelete}
