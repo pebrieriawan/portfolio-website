@@ -8,11 +8,13 @@
 	interface Props {
 		file: File;
 		saving?: boolean;
+		/** Why the photo was turned down, shown under the file. */
+		error?: string | null;
 		onchoose: () => void;
 		onsave: (blob: Blob) => void;
 		onclose: () => void;
 	}
-	let { file, saving = false, onchoose, onsave, onclose }: Props = $props();
+	let { file, saving = false, error = null, onchoose, onsave, onclose }: Props = $props();
 
 	const VIEW = 180; // crop circle size on screen
 	const OUT = 512; // saved photo size
@@ -147,7 +149,9 @@
 		<span class="name t-small secondary" title={file.name}>{middle(file.name)}, {formatSize(file.size)}</span>
 		<Button variant="ghost" onclick={onchoose}><Upload size={16} /> Change</Button>
 	</div>
-	{#if broken}<p class="error t-caption" role="alert">This photo can't be opened. Choose another one.</p>{/if}
+	{#if error || broken}
+		<p class="error t-caption" role="alert">{error ?? "This photo can't be opened. Choose another one."}</p>
+	{/if}
 
 	<label class="zoom">
 		<span class="t-small-medium">Zoom</span>

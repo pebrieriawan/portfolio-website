@@ -9,6 +9,7 @@
 	let { data, form } = $props();
 	let email = $state(untrack(() => form?.email ?? ''));
 	let password = $state('');
+	const errors = $derived<{ email?: string; password?: string }>(form?.errors ?? {});
 	let submitting = $state(false);
 </script>
 
@@ -20,11 +21,13 @@
 	<form
 		class="card"
 		method="POST"
+		novalidate
 		use:enhance={() => {
 			submitting = true;
-			return async ({ update }) => {
+			return async ({ result, update }) => {
 				await update({ reset: false });
-				password = '';
+				// A missing email doesn't cost you the password you typed.
+				if (result.type === 'failure' && (result.data?.errors as typeof errors)?.password) password = '';
 				submitting = false;
 			};
 		}}
@@ -43,7 +46,15 @@
 		{/if}
 
 		<div class="fields">
-			<TextField label="Email" name="email" type="email" autocomplete="username" required bind:value={email} />
+			<TextField
+				label="Email"
+				name="email"
+				type="email"
+				autocomplete="username"
+				required
+				bind:value={email}
+				error={errors.email}
+			/>
 			<TextField
 				label="Password"
 				name="password"
@@ -51,7 +62,7 @@
 				autocomplete="current-password"
 				required
 				bind:value={password}
-				error={form?.message ?? null}
+				error={errors.password}
 			/>
 		</div>
 

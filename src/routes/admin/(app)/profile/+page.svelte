@@ -40,6 +40,7 @@
 	let photoInput: HTMLInputElement;
 	let cropFile = $state<File | null>(null);
 	let photoSaving = $state(false);
+	let photoError = $state<string | null>(null);
 
 	function choosePhoto() {
 		photoMenu = false;
@@ -49,22 +50,25 @@
 	function onPhotoPicked() {
 		const file = photoInput.files?.[0];
 		if (!file) return;
-		if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return toast('Choose a JPG or PNG photo.', 'error');
-		if (file.size > 2 * 1024 * 1024) return toast('The photo must be 2 MB or smaller.', 'error');
-		cropFile = file;
+		photoError = null;
+		if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) photoError = 'Choose a JPG or PNG photo.';
+		else if (file.size > 2 * 1024 * 1024) photoError = 'The photo must be 2 MB or smaller.';
+		else cropFile = file;
 	}
 	async function savePhoto(blob: Blob) {
+		photoError = null;
 		photoSaving = true;
 		const body = new FormData();
 		body.set('photo', new File([blob], cropFile?.name ?? 'photo.jpg', { type: blob.type }));
 		const res = await postAction('?/photo', body);
 		photoSaving = false;
-		if (!res.ok) return toast(res.message ?? 'Could not save the photo.', 'error');
+		if (!res.ok) return (photoError = res.message ?? 'Could not save the photo.');
 		cropFile = null;
 		toast('Photo updated');
 	}
 	async function removePhoto() {
 		photoMenu = false;
+		photoError = null;
 		const res = await postAction('?/removePhoto');
 		toast(res.ok ? 'Photo removed' : (res.message ?? 'Could not remove the photo.'), res.ok ? 'success' : 'error');
 	}
@@ -208,6 +212,7 @@
 						<span class="t-caption muted">JPG or PNG, up to 2&nbsp;MB</span>
 					</div>
 				</div>
+				{#if photoError && !cropFile}<p class="field-error t-caption" role="alert">{photoError}</p>{/if}
 				<input bind:this={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onchange={onPhotoPicked} />
 			</Card>
 
@@ -354,9 +359,10 @@
 	<PhotoCropModal
 		file={cropFile}
 		saving={photoSaving}
+		error={photoError}
 		onchoose={choosePhoto}
 		onsave={savePhoto}
-		onclose={() => (cropFile = null)}
+		onclose={() => ((cropFile = null), (photoError = null))}
 	/>
 {/if}
 

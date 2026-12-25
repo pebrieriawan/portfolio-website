@@ -24,17 +24,20 @@ export const actions = {
 		const ip = clientIp(getClientAddress);
 
 		if (isRateLimited(ip)) {
-			return fail(429, { email, message: 'Too many tries. Wait a few minutes and try again.' });
+			return fail(429, { email, errors: { password: 'Too many tries. Wait a few minutes and try again.' } });
 		}
-		if (!email || !password) {
-			return fail(400, { email, message: 'Enter your email and password.' });
-		}
+		const errors: { email?: string; password?: string } = {};
+		if (!email) errors.email = 'Enter your email.';
+		// As loose as the browser's own check, so an address like admin@localhost still signs in.
+		else if (!/^[^\s@]+@[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
+		if (!password) errors.password = 'Enter your password.';
+		if (Object.keys(errors).length) return fail(400, { email, errors });
 
 		const admin = await getAdmin();
 		const ok = admin !== null && admin.email === email && (await verifyPassword(password, admin.passwordHash));
 		if (!ok) {
 			recordFailure(ip);
-			return fail(400, { email, message: 'Email or password is wrong. Try again.' });
+			return fail(400, { email, errors: { password: 'Email or password is wrong. Try again.' } });
 		}
 
 		clearFailures(ip);

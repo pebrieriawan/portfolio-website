@@ -69,6 +69,7 @@
 	method="POST"
 	action="?/save"
 	class="page"
+	novalidate
 	use:enhance={() => {
 		saving = true;
 		return async ({ result, update }) => {

@@ -68,6 +68,7 @@
 	const tooLong = $derived(v.description.length > 120);
 	let picker = $state(false);
 	let uploading = $state(false);
+	let iconError = $state<string | null>(null);
 	let fileInput: HTMLInputElement;
 
 	function labelFor(ref: string) {
@@ -81,14 +82,15 @@
 		const file = fileInput.files?.[0];
 		fileInput.value = '';
 		if (!file) return;
-		if (file.size > 512 * 1024) return toast('The icon must be 512 KB or smaller.', 'error');
+		iconError = null;
+		if (file.size > 512 * 1024) return (iconError = 'The icon must be 512 KB or smaller.');
 		uploading = true;
 		const body = new FormData();
 		body.set('file', file);
 		const res = await fetch('/admin/api/files', { method: 'POST', body });
 		const data = await res.json().catch(() => ({}));
 		uploading = false;
-		if (!res.ok) return toast(data.message ?? 'Could not upload the icon.', 'error');
+		if (!res.ok) return (iconError = data.message ?? 'Could not upload the icon.');
 		v.icon = data.icon;
 		v.iconSvg = null;
 		iconLabel = 'Your upload';
@@ -196,6 +198,7 @@
 									v.icon = ref;
 									v.iconSvg = svg;
 									iconLabel = label;
+									iconError = null;
 									picker = false;
 								}}
 								onclose={() => (picker = false)}
@@ -207,6 +210,7 @@
 					</Button>
 					<input bind:this={fileInput} type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden onchange={upload} />
 				</div>
+				{#if iconError}<p class="icon-error t-caption" role="alert">{iconError}</p>{/if}
 			</Card>
 
 			<Card title="Publish">
@@ -284,6 +288,10 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
+	}
+	.icon-error {
+		margin: 0;
+		color: var(--danger-text);
 	}
 	.anchor {
 		position: relative;
