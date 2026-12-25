@@ -5,6 +5,8 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
+	import { problem } from '#lib/actions.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 
 	let { data, form } = $props();
 	let email = $state(untrack(() => form?.email ?? ''));
@@ -25,7 +27,9 @@
 		use:enhance={() => {
 			submitting = true;
 			return async ({ result, update }) => {
-				await update({ reset: false });
+				// Stay on this page, with what you typed, when the request didn't get through.
+				if (result.type === 'error') toast(problem(result), 'error');
+				else await update({ reset: false });
 				// A missing email doesn't cost you the password you typed.
 				if (result.type === 'failure' && (result.data?.errors as typeof errors)?.password) password = '';
 				submitting = false;
