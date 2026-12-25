@@ -6,9 +6,11 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import { copyText } from '#lib/copy.ts';
+	import { isGithubUrl } from '#lib/project-source.ts';
 	import X from '#lib/components/icons/X.svelte';
 	import Eye from '#lib/components/icons/Eye.svelte';
 	import Github from '#lib/components/icons/Github.svelte';
+	import Globe from '@lucide/svelte/icons/globe';
 	import AlertTriangle from '#lib/components/icons/AlertTriangle.svelte';
 	import Copy from '#lib/components/icons/Copy.svelte';
 	import Check from '#lib/components/icons/Check.svelte';
@@ -32,6 +34,7 @@
 
 	const name = $derived(project.title);
 	const linked = $derived(project.githubUrl.trim() !== '');
+	const github = $derived(isGithubUrl(project.githubUrl));
 	const matched = $derived(typed.trim() === name);
 
 	onMount(() => {
@@ -132,7 +135,11 @@
 			<p class="name">{name}</p>
 			<div class="meta">
 				<span><Eye size={14} />{project.published ? 'Visible' : 'Hidden'}</span>
-				{#if linked}<span><Github size={14} />Linked repo</span>{/if}
+				{#if github}
+					<span><Github size={14} />Linked repo</span>
+				{:else if linked}
+					<span><Globe size={14} strokeWidth={1.67} />Linked website</span>
+				{/if}
 			</div>
 		</section>
 
@@ -150,11 +157,11 @@
 								<div class="rail">
 									<p>
 										This will permanently remove <strong>{name}</strong> from your site, along with its icon{linked
-											? ', description, and GitHub link'
+											? `, description, and ${github ? 'GitHub' : 'website'} link`
 											: ' and description'}.
 									</p>
 									<p class="note">
-										{#if linked}Your GitHub repository stays as it is.{/if}
+										{#if linked}Your {github ? 'GitHub repository' : 'website'} stays as it is.{/if}
 										Want to keep the project for later? Set it to Hidden instead.
 									</p>
 								</div>
