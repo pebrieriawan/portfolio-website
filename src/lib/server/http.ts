@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, type RequestEvent } from '@sveltejs/kit';
 
 /** Reads a list of numeric ids from a JSON body like { "ids": [3, 1, 2] }. */
 export async function readIds(request: Request): Promise<number[]> {
@@ -12,6 +12,14 @@ export function readId(value: string): number {
 	const id = Number(value);
 	if (!Number.isInteger(id) || id <= 0) error(404, 'Not found');
 	return id;
+}
+
+const BOT = /bot|crawl|spider|slurp|preview|monitor|curl|wget|lighthouse|headless|facebookexternalhit|whatsapp|embedly|vkshare|skypeuri/i;
+
+/** Whether a request counts in the stats: not a bot, a check without opening, or the admin on their own site. */
+export function isVisitor({ request, cookies }: Pick<RequestEvent, 'request' | 'cookies'>): boolean {
+	const ua = request.headers.get('user-agent') ?? '';
+	return !!ua && !BOT.test(ua) && request.method !== 'HEAD' && !cookies.get('session');
 }
 
 /**
