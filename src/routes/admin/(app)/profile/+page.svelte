@@ -72,17 +72,21 @@
 	// CV
 	let cvInput: HTMLInputElement;
 	let cvBusy = $state(false);
+	let cvError = $state<string | null>(null);
 	async function onCvPicked() {
 		const file = cvInput.files?.[0];
 		cvInput.value = '';
 		if (!file) return;
-		if (file.type !== 'application/pdf') return toast('Choose a PDF file.', 'error');
+		cvError = null;
+		if (file.type !== 'application/pdf') return (cvError = 'Choose a PDF file.');
+		if (file.size > 10 * 1024 * 1024) return (cvError = 'The CV must be 10 MB or smaller.');
 		cvBusy = true;
 		const body = new FormData();
 		body.set('cv', file);
 		const res = await postAction('?/cv', body);
 		cvBusy = false;
-		toast(res.ok ? 'CV uploaded' : (res.message ?? 'Could not upload the CV.'), res.ok ? 'success' : 'error');
+		if (!res.ok) return (cvError = res.message ?? 'Could not upload the CV.');
+		toast('CV uploaded');
 	}
 	let cvMenu = $state(false);
 	function chooseCv() {
@@ -91,6 +95,7 @@
 	}
 	async function removeCv() {
 		cvMenu = false;
+		cvError = null;
 		cvBusy = true;
 		const res = await postAction('?/removeCv');
 		cvBusy = false;
@@ -244,6 +249,7 @@
 						</Button>
 					{/if}
 				</div>
+				{#if cvError}<p class="field-error t-caption" role="alert">{cvError}</p>{/if}
 				<input bind:this={cvInput} type="file" accept="application/pdf" hidden onchange={onCvPicked} />
 			</Card>
 
@@ -269,7 +275,7 @@
 									if (e.key === 'Escape') (e.stopPropagation(), (editingEmail = false));
 								}}
 							/>
-							{#if emailError}<p id="email-error" class="email-error t-caption" role="alert">{emailError}</p>{/if}
+							{#if emailError}<p id="email-error" class="field-error t-caption" role="alert">{emailError}</p>{/if}
 						</div>
 						<div class="email-actions">
 							<Button onclick={() => (editingEmail = false)}>Cancel</Button>
@@ -510,7 +516,7 @@
 		gap: 6px;
 		min-width: 0;
 	}
-	.email-error {
+	.field-error {
 		margin: 0;
 		color: var(--danger-text);
 	}

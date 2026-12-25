@@ -36,7 +36,7 @@ These are only read while no admin account exists. After that, change them in Se
 <table>
   <tbody><tr><th width="28%" align="left">Variable</th><th width="20%" align="left">Default</th><th width="2000" align="left">What it is for</th></tr></tbody>
   <tbody><tr><td><code>ORIGIN</code></td><td>None</td><td>The public address, such as <code>https://your-domain.com</code></td></tr></tbody>
-  <tbody><tr><td><code>BODY_SIZE_LIMIT</code></td><td><code>512K</code></td><td>Set it to <code>10M</code> so CV uploads fit</td></tr></tbody>
+  <tbody><tr><td><code>BODY_SIZE_LIMIT</code></td><td><code>512K</code></td><td>Set it to <code>11M</code> so CV uploads up to 10 MB fit</td></tr></tbody>
   <tbody><tr><td><code>PORT</code></td><td><code>3000</code></td><td>The port the site listens on</td></tr></tbody>
   <tbody><tr><td><code>ADDRESS_HEADER</code></td><td>None</td><td>Usually <code>X-Forwarded-For</code>, when the host puts a proxy in front</td></tr></tbody>
   <tbody><tr><td><code>XFF_DEPTH</code></td><td><code>1</code></td><td>The number of proxies</td></tr></tbody>

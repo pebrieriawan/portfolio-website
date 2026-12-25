@@ -29,7 +29,7 @@ turso db tokens create portfolio
   <tbody><tr><td><code>DATABASE_URL</code></td><td>The file or the Turso address from step 1</td></tr></tbody>
   <tbody><tr><td><code>DATABASE_AUTH_TOKEN</code></td><td>The token, only for Turso</td></tr></tbody>
   <tbody><tr><td><code>ORIGIN</code></td><td>The public address, such as <code>https://your-domain.com</code></td></tr></tbody>
-  <tbody><tr><td><code>BODY_SIZE_LIMIT</code></td><td><code>10M</code></td></tr></tbody>
+  <tbody><tr><td><code>BODY_SIZE_LIMIT</code></td><td><code>11M</code></td></tr></tbody>
   <tbody><tr><td><code>ADDRESS_HEADER</code></td><td><code>X-Forwarded-For</code>, when the host puts a proxy in front</td></tr></tbody>
   <tbody><tr><td><code>XFF_DEPTH</code></td><td>The number of proxies, usually <code>1</code></td></tr></tbody>
 </table>
