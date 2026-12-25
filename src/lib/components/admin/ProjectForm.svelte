@@ -13,6 +13,7 @@
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import Toggle from '#lib/components/ui/Toggle.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
+	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { isGithubUrl } from '#lib/project-source.ts';
 	import SaveBar from './SaveBar.svelte';
@@ -56,6 +57,9 @@
 			githubUrl: isGithubUrl(initial.githubUrl) ? initial.githubUrl.replace(/^https?:\/\/(www\.)?/i, '') : initial.githubUrl
 		}))
 	);
+	const pick = () => JSON.stringify([v.title, v.description, v.githubUrl, v.icon, v.published]);
+	let saved = $state(untrack(pick));
+	const dirty = $derived(pick() !== saved);
 	// Imported projects keep their GitHub link; a project added by hand links to its website.
 	const github = untrack(() => !!initial.repoId || isGithubUrl(initial.githubUrl));
 	let fieldErrors = $state<Record<string, string>>(untrack(() => errors));
@@ -91,6 +95,8 @@
 	}
 </script>
 
+<UnsavedGuard {dirty} />
+
 <form
 	method="POST"
 	class="page"
@@ -99,6 +105,7 @@
 		return async ({ result }) => {
 			saving = false;
 			if (result.type === 'success' || result.type === 'redirect') {
+				saved = pick();
 				toast('Project saved. Your site is updated.');
 				await goto(result.type === 'redirect' ? result.location : next, { invalidateAll: true });
 			} else if (result.type === 'failure') {
