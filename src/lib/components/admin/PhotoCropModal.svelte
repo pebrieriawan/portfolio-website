@@ -18,6 +18,7 @@
 	const OUT = 512; // saved photo size
 
 	let img = $state<HTMLImageElement | null>(null);
+	let broken = $state(false);
 	let url = $state('');
 	let zoom = $state(1);
 	let x = $state(0);
@@ -40,13 +41,22 @@
 		url = u;
 		const el = new Image();
 		el.onload = () => {
+			broken = false;
 			img = el;
 			zoom = 1;
 			x = 0;
 			y = 0;
 		};
+		el.onerror = () => {
+			broken = true;
+			img = null;
+		};
 		el.src = u;
-		return () => URL.revokeObjectURL(u);
+		return () => {
+			// Another photo was chosen, so this one no longer counts.
+			el.onload = el.onerror = null;
+			URL.revokeObjectURL(u);
+		};
 	});
 
 	$effect(() => {
@@ -137,6 +147,7 @@
 		<span class="name t-small secondary" title={file.name}>{middle(file.name)}, {formatSize(file.size)}</span>
 		<Button variant="ghost" onclick={onchoose}><Upload size={16} /> Change</Button>
 	</div>
+	{#if broken}<p class="error t-caption" role="alert">This photo can't be opened. Choose another one.</p>{/if}
 
 	<label class="zoom">
 		<span class="t-small-medium">Zoom</span>
@@ -145,7 +156,7 @@
 
 	{#snippet footer()}
 		<Button onclick={onclose}>Cancel</Button>
-		<Button variant="primary" loading={saving} onclick={save}>{saving ? 'Saving...' : 'Save photo'}</Button>
+		<Button variant="primary" loading={saving} disabled={broken} onclick={save}>{saving ? 'Saving...' : 'Save photo'}</Button>
 	{/snippet}
 </Modal>
 
@@ -201,6 +212,10 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	.error {
+		margin: 0;
+		color: var(--danger-text);
 	}
 	.zoom {
 		display: flex;
