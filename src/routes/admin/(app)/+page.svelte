@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Folder from '#lib/components/icons/Folder.svelte';
 	import LinkIcon from '#lib/components/icons/Link.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import OverviewChart, { type ChartPoint } from '#lib/components/admin/OverviewChart.svelte';
@@ -150,11 +151,11 @@
 			.map((p) => ({ ...p, pct: pct(p.count, total) }));
 	});
 	// The cards always show 4 boxes; the rest are placeholders.
-	function fill(rows: Row[], name: string, icon: string): Row[] {
+	function fill(rows: Row[], name: string): Row[] {
 		const blanks = Array.from({ length: Math.max(0, 4 - rows.length) }, (_, i) => ({
 			key: `none-${i}`,
 			name,
-			icon,
+			icon: '',
 			iconSvg: null,
 			count: 0,
 			pct: '0%',
@@ -162,8 +163,8 @@
 		}));
 		return [...rows.slice(0, 4), ...blanks];
 	}
-	const topSources = $derived(fill(sourceRows, 'No source', 'app:link'));
-	const topProjects = $derived(fill(projectRows, 'No project', 'app:folder'));
+	const topSources = $derived(fill(sourceRows, 'No source'));
+	const topProjects = $derived(fill(projectRows, 'No project'));
 
 	// The clock follows the time zone in Settings and ticks over on each new minute.
 	let now = $state(new Date());
@@ -207,7 +208,13 @@
 			{#each rows as row (row.key)}
 				<li class="box" class:blank={row.blank}>
 					<div class="box-name">
-						<Icon icon={row.icon} svg={row.iconSvg} size={18} />
+						{#if !row.blank}
+							<Icon icon={row.icon} svg={row.iconSvg} size={18} />
+						{:else if kind === 'sources'}
+							<LinkIcon size={18} />
+						{:else}
+							<Folder size={18} />
+						{/if}
 						<span title={row.name}>{row.name}</span>
 					</div>
 					<div class="box-value">
@@ -575,7 +582,8 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.box.blank .box-name {
+	.box.blank .box-name :global(svg) {
+		flex: none;
 		color: var(--text-muted);
 	}
 	.box-value {
