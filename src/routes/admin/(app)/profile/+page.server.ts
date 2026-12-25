@@ -14,7 +14,9 @@ export async function load() {
 export const actions = {
 	save: async ({ request }) => {
 		const form = await request.formData();
-		const get = (k: string) => String(form.get(k) ?? '').trim();
+		const { profile } = await getSettings();
+		// Only changed fields are sent; the others keep what's saved now.
+		const get = (k: 'fullName' | 'greeting' | 'intro') => (form.has(k) ? String(form.get(k)).trim() : profile[k]);
 		const values = {
 			fullName: get('fullName'),
 			greeting: get('greeting'),
@@ -27,7 +29,6 @@ export const actions = {
 		if (values.intro.length > 160) errors.intro = 'Keep it to 160 characters or fewer.';
 		if (Object.keys(errors).length) return fail(400, { errors });
 
-		const { profile } = await getSettings();
 		// Only the current fields are kept, so older ones drop out on save.
 		await saveSettings('profile', {
 			...values,
@@ -35,7 +36,7 @@ export const actions = {
 			cvFileId: profile.cvFileId,
 			email: profile.email
 		} satisfies Profile);
-		return { saved: true };
+		return { saved: values };
 	},
 
 	/** The email for the Send email button. An empty one hides the button. */

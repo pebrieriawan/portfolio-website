@@ -19,12 +19,13 @@
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { postAction, problem } from '#lib/actions.ts';
+	import { afterSave, onlyChanged } from '#lib/form-changes.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { formatSize } from '#lib/format.ts';
 
 	let { data } = $props();
 
-	const pick = (p: typeof data.profile) => ({
+	const pick = (p: Pick<typeof data.profile, 'fullName' | 'greeting' | 'intro'>) => ({
 		fullName: p.fullName,
 		greeting: p.greeting,
 		intro: p.intro
@@ -152,15 +153,17 @@
 	method="POST"
 	action="?/save"
 	class="page"
-	use:enhance={() => {
+	use:enhance={({ formData }) => {
 		saving = true;
 		// What's typed while this runs stays unsaved.
 		const sent = $state.snapshot(values);
+		onlyChanged(formData, sent, saved);
 		return async ({ result, update }) => {
 			saving = false;
 			if (result.type === 'success') {
 				errors = {};
-				saved = sent;
+				saved = pick(result.data?.saved as Parameters<typeof pick>[0]);
+				values = afterSave(values, sent, $state.snapshot(saved));
 				toast('Changes saved');
 				await update({ reset: false, invalidateAll: true });
 			} else if (result.type === 'failure') {

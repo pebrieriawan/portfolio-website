@@ -17,13 +17,14 @@
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { api, postAction, problem } from '#lib/actions.ts';
+	import { afterSave, onlyChanged } from '#lib/form-changes.ts';
 	import { hoursText, zoneName, type Hours, type HoursBlock } from '#lib/availability.ts';
 	import { shortBookingLink } from '#lib/booking.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	let { data } = $props();
 
-	const pick = (c: typeof data.contact) => ({ message: c.message, linkText: c.linkText });
+	const pick = (c: Pick<typeof data.contact, 'message' | 'linkText'>) => ({ message: c.message, linkText: c.linkText });
 	let saved = $state(untrack(() => pick(data.contact)));
 	let values = $state(untrack(() => pick(data.contact)));
 	let errors = $state<Record<string, string>>({});
@@ -103,15 +104,17 @@
 	action="?/save"
 	class="page"
 	novalidate
-	use:enhance={() => {
+	use:enhance={({ formData }) => {
 		saving = true;
 		// What's typed while this runs stays unsaved.
 		const sent = $state.snapshot(values);
+		onlyChanged(formData, sent, saved);
 		return async ({ result, update }) => {
 			saving = false;
 			if (result.type === 'success') {
 				errors = {};
-				saved = sent;
+				saved = pick(result.data?.saved as Parameters<typeof pick>[0]);
+				values = afterSave(values, sent, $state.snapshot(saved));
 				toast('Changes saved');
 				await update({ reset: false });
 			} else if (result.type === 'failure') {

@@ -16,6 +16,7 @@
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
 	import { problem } from '#lib/actions.ts';
+	import { afterSave, onlyChanged } from '#lib/form-changes.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import ColorPicker from '#lib/components/admin/ColorPicker.svelte';
 	import { applyAccent } from '#lib/accent.ts';
@@ -23,7 +24,7 @@
 
 	let { data } = $props();
 
-	const pick = (d: typeof data) => ({
+	const pick = (d: Pick<typeof data, 'site' | 'theme' | 'sections' | 'adminEmail'>) => ({
 		site: { ...d.site },
 		theme: { ...d.theme },
 		sections: { ...d.sections },
@@ -71,17 +72,19 @@
 	action="?/save"
 	class="page"
 	novalidate
-	use:enhance={() => {
+	use:enhance={({ formData }) => {
 		saving = true;
 		// What's typed while this runs stays unsaved.
 		const sent = $state.snapshot(values);
+		onlyChanged(formData, sent, saved);
 		return async ({ result, update }) => {
 			saving = false;
 			if (result.type === 'success') {
 				errors = {};
-				saved = sent;
+				saved = pick(result.data?.saved as Parameters<typeof pick>[0]);
+				values = afterSave(values, sent, $state.snapshot(saved));
 				// Show the new accent in the admin straight away.
-				applyAccent(sent.theme.accent, sent.theme.customAccent);
+				applyAccent(saved.theme.accent, saved.theme.customAccent);
 				toast('Settings saved. Your site is updated.');
 				await update({ reset: false, invalidateAll: true });
 			} else if (result.type === 'failure') {

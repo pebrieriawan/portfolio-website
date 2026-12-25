@@ -18,38 +18,40 @@ export const actions = {
 	save: async ({ request }) => {
 		const form = await request.formData();
 		const current = await getSettings();
-		const get = (k: string) => String(form.get(k) ?? '').trim();
-		const on = (k: string) => form.get(k) === 'on';
+		const admin = await getAdmin();
+		// Only changed fields are sent; the others keep what's saved now.
+		const get = (k: string, now: string) => (form.has(k) ? String(form.get(k)).trim() : now);
+		const on = (k: string, now: boolean) => (form.has(k) ? form.get(k) === 'on' : now);
 
 		const site: SiteSettings = {
-			title: get('title'),
-			description: get('description'),
-			logoText: get('logoText'),
-			copyrightName: get('copyrightName'),
-			footerNote: get('footerNote'),
+			title: get('title', current.site.title),
+			description: get('description', current.site.description),
+			logoText: get('logoText', current.site.logoText),
+			copyrightName: get('copyrightName', current.site.copyrightName),
+			footerNote: get('footerNote', current.site.footerNote),
 			// Follows the admin's device; see /admin/api/timezone.
 			timeZone: current.site.timeZone
 		};
-		const mode = get('defaultMode') as ThemeMode;
-		const accent = get('accent') as Accent;
-		const customAccent = get('customAccent').toLowerCase();
+		const mode = get('defaultMode', current.theme.defaultMode) as ThemeMode;
+		const accent = get('accent', current.theme.accent) as Accent;
+		const customAccent = get('customAccent', current.theme.customAccent).toLowerCase();
 		const theme: ThemeSettings = {
 			defaultMode: MODES.includes(mode) ? mode : 'system',
 			accent: ACCENTS.includes(accent) ? accent : 'amber',
 			customAccent: HEX.test(customAccent) ? customAccent : current.theme.customAccent,
-			showThemeSwitch: on('showThemeSwitch'),
-			showMenuLinks: on('showMenuLinks'),
-			showLogo: on('showLogo'),
-			showCopyright: on('showCopyright'),
-			showFooterNote: on('showFooterNote')
+			showThemeSwitch: on('showThemeSwitch', current.theme.showThemeSwitch),
+			showMenuLinks: on('showMenuLinks', current.theme.showMenuLinks),
+			showLogo: on('showLogo', current.theme.showLogo),
+			showCopyright: on('showCopyright', current.theme.showCopyright),
+			showFooterNote: on('showFooterNote', current.theme.showFooterNote)
 		};
 		const sections: SectionSettings = {
-			techStack: on('techStack'),
-			projects: on('projects'),
-			findMe: on('findMe'),
-			contact: on('contact')
+			techStack: on('techStack', current.sections.techStack),
+			projects: on('projects', current.sections.projects),
+			findMe: on('findMe', current.sections.findMe),
+			contact: on('contact', current.sections.contact)
 		};
-		const email = get('email').toLowerCase();
+		const email = get('email', admin?.email ?? '').toLowerCase();
 
 		const errors: Record<string, string> = {};
 		if (!site.title) errors.title = 'Add a site title.';
@@ -66,9 +68,8 @@ export const actions = {
 		await saveSettings('site', site);
 		await saveSettings('theme', theme);
 		await saveSettings('sections', sections);
-		const admin = await getAdmin();
 		if (admin && admin.email !== email) await setAdminEmail(email);
-		return { saved: true };
+		return { saved: { site, theme, sections, adminEmail: email } };
 	},
 
 	password: async ({ request, cookies }) => {
