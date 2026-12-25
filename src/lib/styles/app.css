@@ -15,7 +15,7 @@
 	/* text */
 	--text-primary: #18181b;
 	--text-secondary: #52525b;
-	--text-muted: #71717a;
+	--text-muted: #6b6b74;
 	--text-inverse: #fafafa;
 	/* border */
 	--border-default: #e4e4e7;
@@ -57,7 +57,7 @@
 	--bg-inverse: #f4f4f5;
 	--text-primary: #f4f4f5;
 	--text-secondary: #a1a1aa;
-	--text-muted: #71717a;
+	--text-muted: #888891;
 	--text-inverse: #18181b;
 	--border-default: #2a2a2e;
 	--border-card: #2a2a2e;
@@ -89,7 +89,7 @@
 		--bg-inverse: #f4f4f5;
 		--text-primary: #f4f4f5;
 		--text-secondary: #a1a1aa;
-		--text-muted: #71717a;
+		--text-muted: #888891;
 		--text-inverse: #18181b;
 		--border-default: #2a2a2e;
 		--border-card: #2a2a2e;
