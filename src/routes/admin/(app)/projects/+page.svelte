@@ -39,11 +39,8 @@
 		container: () => list,
 		onend: async (items) => {
 			const res = await api('/admin/api/projects/reorder', 'POST', { ids: items.map((p) => p.id) });
-			if (res.ok) toast('Order saved. Your site is updated.');
-			else {
-				toast(res.message, 'error');
-				rows = data.projects;
-			}
+			toast(res.ok ? 'Order saved. Your site is updated.' : res.message, res.ok ? 'success' : 'error');
+			return res.ok;
 		}
 	});
 

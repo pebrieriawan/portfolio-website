@@ -35,6 +35,7 @@
 		onend: async (items) => {
 			const res = await api('/admin/api/social/reorder', 'POST', { ids: items.map((l) => l.id) });
 			toast(res.ok ? 'Order saved' : res.message, res.ok ? 'success' : 'error');
+			return res.ok;
 		}
 	});
 

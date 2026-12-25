@@ -2,6 +2,7 @@ import { deserialize, type ActionResult } from '$app/forms';
 import { invalidateAll } from '$app/navigation';
 
 const FAILED = 'Something went wrong. Try again.';
+const OFFLINE = 'Connection lost. Check your internet and try again.';
 const SIGNED_OUT = "You're signed out. Sign in again in another tab, then try again.";
 
 /** The session ended, so the server answered with the sign-in page. */
@@ -11,17 +12,32 @@ export function signedOut(result: ActionResult) {
 
 /** Why a form wasn't saved. The page stays open, so nothing you typed is lost. */
 export function problem(result: ActionResult): string {
-	return signedOut(result) ? SIGNED_OUT : FAILED;
+	if (signedOut(result)) return SIGNED_OUT;
+	// The server's own errors come with a location; without one the request didn't get through.
+	const lost = result.type === 'error' && result.location === undefined && result.error.status === 500;
+	return lost ? OFFLINE : FAILED;
 }
 
 /** Posts a FormData to a page action from code (e.g. a file picked outside a form). */
 export async function postAction(action: string, body: FormData = new FormData()) {
-	const res = await fetch(action, {
-		method: 'POST',
-		body,
-		headers: { 'x-sveltekit-action': 'true' }
-	});
-	const result = deserialize(await res.text());
+	let text: string;
+	try {
+		const res = await fetch(action, {
+			method: 'POST',
+			body,
+			headers: { 'x-sveltekit-action': 'true' }
+		});
+		text = await res.text();
+	} catch {
+		return { ok: false, message: OFFLINE, data: undefined };
+	}
+	let result: ActionResult;
+	try {
+		result = deserialize(text);
+	} catch {
+		// Not a reply from this site, such as a host's own error page.
+		return { ok: false, message: FAILED, data: undefined };
+	}
 	if (result.type === 'success') await invalidateAll();
 	const message =
 		result.type === 'failure'
@@ -39,11 +55,16 @@ export async function api<T = unknown>(
 	body?: unknown
 ): Promise<{ ok: boolean; status: number; data: T; message: string }> {
 	const isForm = body instanceof FormData;
-	const res = await fetch(url, {
-		method,
-		headers: body === undefined || isForm ? undefined : { 'content-type': 'application/json' },
-		body: body === undefined ? undefined : isForm ? body : JSON.stringify(body)
-	});
+	let res: Response;
+	try {
+		res = await fetch(url, {
+			method,
+			headers: body === undefined || isForm ? undefined : { 'content-type': 'application/json' },
+			body: body === undefined ? undefined : isForm ? body : JSON.stringify(body)
+		});
+	} catch {
+		return { ok: false, status: 0, data: null as T, message: OFFLINE };
+	}
 	let data: unknown = null;
 	try {
 		data = await res.json();

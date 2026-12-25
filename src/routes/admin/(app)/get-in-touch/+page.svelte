@@ -75,10 +75,10 @@
 		retrying = !!calError;
 		checking = true;
 		calError = null;
-		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'GET').catch(() => null);
-		if (res?.ok) hours = res.data.hours;
-		else if (res?.status === 401) calError = 'Sign in again';
-		else calError = res?.data?.reason === 'key' ? 'API key not accepted' : "Can't reach Cal.com";
+		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'GET');
+		if (res.ok) hours = res.data.hours;
+		else if (res.status === 401) calError = 'Sign in again';
+		else calError = res.data?.reason === 'key' ? 'API key not accepted' : "Can't reach Cal.com";
 		checking = false;
 	}
 	onMount(() => {
@@ -86,9 +86,9 @@
 	});
 
 	async function saveHours(block: HoursBlock) {
-		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'PUT', block).catch(() => null);
-		if (!res?.ok) {
-			return res?.data?.reason === 'key' || res?.status === 401 ? res.message : "Couldn't save to Cal.com. Try again.";
+		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'PUT', block);
+		if (!res.ok) {
+			return res.data?.reason === 'key' || res.status === 401 || res.status === 0 ? res.message : "Couldn't save to Cal.com. Try again.";
 		}
 		hours = res.data.hours;
 		editingHours = false;

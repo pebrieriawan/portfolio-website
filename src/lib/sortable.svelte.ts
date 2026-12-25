@@ -11,7 +11,8 @@ export interface SortableOptions<T> {
 	set: (items: T[]) => void;
 	key: (item: T) => string | number;
 	container: () => HTMLElement | undefined;
-	onend: (items: T[]) => void;
+	/** Saves the new order. When it answers false, the items go back to the last saved order. */
+	onend: (items: T[]) => Promise<boolean>;
 	/** 'y' for lists (default), 'xy' for grids that wrap. */
 	axis?: 'y' | 'xy';
 }
@@ -25,6 +26,11 @@ export class Sortable<T> {
 	/** The middle of every place in the list, from its top left corner. */
 	#places: { x: number; y: number }[] = [];
 	#before = '';
+	/** The last order that was saved, and which save it came from. */
+	#saved: (string | number)[] = [];
+	#savedBy = 0;
+	#saves = 0;
+	#waiting = 0;
 	#opts: SortableOptions<T>;
 
 	constructor(opts: SortableOptions<T>) {
@@ -39,6 +45,35 @@ export class Sortable<T> {
 		return this.#opts.items().map(this.#opts.key).join(',');
 	}
 
+	/** Before a move, the list shows the saved order unless an earlier move is still being saved. */
+	#remember() {
+		if (!this.#waiting) this.#saved = this.#opts.items().map(this.#opts.key);
+	}
+
+	async #save() {
+		const items = this.#opts.items();
+		const id = ++this.#saves;
+		this.#waiting++;
+		const ok = await this.#opts.onend(items);
+		this.#waiting--;
+		if (ok && id > this.#savedBy) {
+			this.#savedBy = id;
+			this.#saved = items.map(this.#opts.key);
+		}
+		this.#restore();
+	}
+
+	/** Puts the items in the saved order. Items added since then stay at the end. */
+	#restore() {
+		if (this.#waiting || this.dragging !== null) return;
+		const place = (item: T) => {
+			const i = this.#saved.indexOf(this.#opts.key(item));
+			return i === -1 ? Infinity : i;
+		};
+		const items = [...this.#opts.items()].sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)));
+		if (items.map(this.#opts.key).join(',') !== this.#order()) this.#opts.set(items);
+	}
+
 	start = (e: PointerEvent, index: number) => {
 		if (e.button !== 0) return;
 		e.preventDefault();
@@ -47,6 +82,7 @@ export class Sortable<T> {
 		const el = elements[index];
 		if (!container || !el) return;
 		const rect = el.getBoundingClientRect();
+		this.#remember();
 		this.#before = this.#order();
 		this.#offset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 		this.#size = { width: rect.width, height: rect.height };
@@ -121,7 +157,8 @@ export class Sortable<T> {
 		this.#ghost = null;
 		this.dragging = null;
 		document.body.classList.remove('is-sorting');
-		if (this.#order() !== this.#before) this.#opts.onend(this.#opts.items());
+		if (this.#order() !== this.#before) this.#save();
+		else this.#restore();
 	};
 
 	/** Arrow keys on a drag handle move the item one place. */
@@ -131,9 +168,10 @@ export class Sortable<T> {
 		const to = index + delta;
 		if (to < 0 || to >= this.#opts.items().length) return;
 		e.preventDefault();
+		this.#remember();
 		this.#moveItem(index, to);
 		this.dragging = null;
-		this.#opts.onend(this.#opts.items());
+		this.#save();
 		// Keep focus on the handle that moved.
 		requestAnimationFrame(() => this.#elements()[to]?.querySelector<HTMLElement>('[data-sort-handle]')?.focus());
 	};
