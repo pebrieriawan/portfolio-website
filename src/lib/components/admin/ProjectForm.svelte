@@ -286,7 +286,9 @@
 	.no-icon.dashed {
 		border: 1px dashed var(--border-strong);
 	}
+	/* The icon list lines up with the right edge of the buttons, so it stays on the screen. */
 	.icon-actions {
+		position: relative;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
@@ -295,16 +297,13 @@
 		margin: 0;
 		color: var(--danger-text);
 	}
-	.anchor {
-		position: relative;
-	}
-	.anchor :global(.picker) {
-		left: 0;
-		right: auto;
-	}
 	@media (max-width: 960px) {
 		.layout {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.anchor :global(.picker) {
+			left: 0;
+			right: auto;
 		}
 	}
 	@media (max-width: 760px) {
