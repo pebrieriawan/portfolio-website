@@ -21,7 +21,9 @@ export const actions = {
 			intro: get('intro')
 		};
 		const errors: Partial<Record<keyof typeof values, string>> = {};
+		if (values.greeting.length > 60) errors.greeting = 'Keep it to 60 characters or fewer.';
 		if (!values.fullName) errors.fullName = 'Add your full name.';
+		else if (values.fullName.length > 60) errors.fullName = 'Keep it to 60 characters or fewer.';
 		if (values.intro.length > 160) errors.intro = 'Keep it to 160 characters or fewer.';
 		if (Object.keys(errors).length) return fail(400, { errors });
 

@@ -41,6 +41,8 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 16px;
+		/* A very long word wraps instead of making the page wider. */
+		overflow-wrap: anywhere;
 	}
 	h1 {
 		color: var(--text-primary);

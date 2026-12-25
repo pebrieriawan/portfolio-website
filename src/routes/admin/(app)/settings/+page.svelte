@@ -210,6 +210,8 @@
 					<TextField
 						label="Copyright name"
 						name="copyrightName"
+						limit={60}
+						quietLimit
 						bind:value={values.site.copyrightName}
 						error={errors.copyrightName}
 					/>

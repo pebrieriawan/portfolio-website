@@ -343,6 +343,7 @@
 	}
 	.hello {
 		font-weight: 500;
+		overflow-wrap: anywhere;
 	}
 	.controls {
 		display: flex;

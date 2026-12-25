@@ -58,6 +58,7 @@ export const actions = {
 		if (!site.logoText) errors.logoText = 'Add the text for your logo.';
 		else if (site.logoText.length > 6) errors.logoText = 'Keep it to 6 characters or fewer.';
 		if (!site.copyrightName && theme.showCopyright) errors.copyrightName = 'Add the name for the footer.';
+		else if (site.copyrightName.length > 60) errors.copyrightName = 'Keep it to 60 characters or fewer.';
 		if (site.footerNote.length > 80) errors.footerNote = 'Keep it to 80 characters or fewer.';
 		if (!EMAIL.test(email)) errors.email = 'Enter a valid email address.';
 		if (Object.keys(errors).length) return fail(400, { errors });

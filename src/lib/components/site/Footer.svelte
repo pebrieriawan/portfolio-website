@@ -35,6 +35,8 @@
 		justify-content: space-between;
 		gap: 16px;
 		flex-wrap: wrap;
+		/* A very long word wraps instead of making the page wider. */
+		overflow-wrap: anywhere;
 	}
 	/* Stays at the bottom right, also when the copyright is hidden. */
 	.note {

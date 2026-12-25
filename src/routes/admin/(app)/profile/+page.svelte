@@ -308,10 +308,20 @@
 
 		<Card title="Basic info" description="This text appears on your home page." gap={20}>
 			<div class="fields">
-				<TextField label="Greeting" name="greeting" bind:value={values.greeting} helper="Shown before your name." />
+				<TextField
+					label="Greeting"
+					name="greeting"
+					limit={60}
+					quietLimit
+					bind:value={values.greeting}
+					error={errors.greeting}
+					helper="Shown before your name."
+				/>
 				<TextField
 					label="Full name"
 					name="fullName"
+					limit={60}
+					quietLimit
 					bind:value={values.fullName}
 					error={errors.fullName}
 					helper="Shown on your home page."

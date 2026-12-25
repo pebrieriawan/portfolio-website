@@ -32,6 +32,7 @@
 	/* Two lines of about the same length on desktop. Phones wrap as usual. */
 	.line {
 		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
 	strong {
 		font-weight: 500;
