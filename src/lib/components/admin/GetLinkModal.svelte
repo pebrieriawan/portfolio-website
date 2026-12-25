@@ -728,13 +728,39 @@
 		.main-text {
 			overflow: visible;
 		}
-		/* Name over visits, with the buttons on the right. */
+		/* Name, address and visits on a line each, so every row is as tall as the next. */
+		.row,
+		.confirm {
+			min-height: 78px;
+		}
 		.row-text {
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 0;
 		}
+		.row-title {
+			display: grid;
+			grid-template-columns: minmax(0, auto) max-content minmax(0, 1fr);
+			gap: 0;
+			width: 100%;
+		}
+		.new {
+			margin-left: 8px;
+		}
+		.row-name {
+			max-width: none;
+		}
+		.slug {
+			grid-area: 2 / 1 / auto / -1;
+			/* Fills the line without making the name's column wider. */
+			width: 0;
+			min-width: 100%;
+			line-height: 18px;
+		}
 		.visits {
+			max-width: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
 			line-height: 20px;
 		}
 	}
