@@ -40,9 +40,13 @@
 		'/admin/(app)/settings': ['Account', 'Settings']
 	};
 	const crumbs = $derived(
-		(page.url.searchParams.has('repos')
-			? ['Content', 'Projects', 'Review import']
-			: (crumbsFor[page.route.id ?? ''] ?? ['Admin'])
+		(page.status === 404
+			? page.route.id === '/admin/(app)/projects/[id]'
+				? ['Content', 'Projects', 'Not found']
+				: ['General', 'Not found']
+			: page.url.searchParams.has('repos')
+				? ['Content', 'Projects', 'Review import']
+				: (crumbsFor[page.route.id ?? ''] ?? ['Admin'])
 		).map((label) => ({
 			label,
 			href: label === 'Projects' ? '/admin/projects' : undefined
@@ -114,6 +118,7 @@
 	}
 	.body {
 		display: flex;
+		flex: 1 0 auto;
 		flex-direction: column;
 		gap: 24px;
 		width: 100%;
