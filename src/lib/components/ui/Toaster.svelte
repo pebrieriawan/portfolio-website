@@ -65,4 +65,10 @@
 			align-items: center;
 		}
 	}
+	/* Above the Save bar on phones, so Cancel and Save stay in reach. */
+	@media (max-width: 760px) {
+		:global(body:has([data-save-bar])) .toaster {
+			bottom: calc(69px + 12px);
+		}
+	}
 </style>

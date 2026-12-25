@@ -9,7 +9,7 @@
 
 {#if show}
 	<div class="spacer" aria-hidden="true"></div>
-	<div class="bar" transition:fly={{ y: 69, duration: 200 }}>
+	<div class="bar" data-save-bar transition:fly={{ y: 69, duration: 200 }}>
 		{@render children()}
 	</div>
 {/if}
