@@ -113,6 +113,8 @@
 			} else if (result.type === 'failure') {
 				fieldErrors = (result.data?.errors as Record<string, string>) ?? {};
 				toast('Check the fields marked in red.', 'error');
+			} else if (result.type === 'error' && result.status === 404) {
+				toast("This project was deleted, so it can't be saved. Your text is still here.", 'error');
 			} else {
 				toast(problem(result), 'error');
 			}
