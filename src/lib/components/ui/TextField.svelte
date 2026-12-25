@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { HTMLInputAttributes } from 'svelte/elements';
+	import type { HTMLInputAttributes, HTMLTextareaAttributes } from 'svelte/elements';
 	import Eye from '#lib/components/icons/Eye.svelte';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 
@@ -58,6 +58,7 @@
 			placeholder={rest.placeholder}
 			required={rest.required}
 			disabled={rest.disabled}
+			oninput={rest.oninput as HTMLTextareaAttributes['oninput']}
 		></textarea>
 	{:else}
 		<div class="control" class:has-toggle={isPassword}>

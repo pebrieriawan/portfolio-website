@@ -320,6 +320,7 @@
 					quietLimit
 					bind:value={values.greeting}
 					error={errors.greeting}
+					oninput={() => delete errors.greeting}
 					helper="Shown before your name."
 				/>
 				<TextField
@@ -329,6 +330,7 @@
 					quietLimit
 					bind:value={values.fullName}
 					error={errors.fullName}
+					oninput={() => delete errors.fullName}
 					helper="Shown on your home page."
 				/>
 				<div class="intro">
@@ -339,6 +341,7 @@
 						limit={160}
 						bind:value={values.intro}
 						error={errors.intro}
+						oninput={() => delete errors.intro}
 						helper="Shown under your name."
 					/>
 				</div>
@@ -347,7 +350,7 @@
 	</div>
 
 	<SaveBar show={dirty || saving}>
-		<Button onclick={() => (values = { ...saved })} disabled={saving}>Discard</Button>
+		<Button onclick={() => ((values = { ...saved }), (errors = {}))} disabled={saving}>Discard</Button>
 		<Button type="submit" variant="primary" loading={saving}>
 			{#if !saving}<Save size={16} />{/if}
 			{saving ? 'Saving...' : 'Save changes'}

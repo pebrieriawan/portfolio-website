@@ -102,7 +102,13 @@
 	<div class="layout">
 		<Card title="Site" description="Shown in the browser tab and in search results.">
 			<div class="fields">
-				<TextField label="Site title" name="title" bind:value={values.site.title} error={errors.title} />
+				<TextField
+					label="Site title"
+					name="title"
+					bind:value={values.site.title}
+					error={errors.title}
+					oninput={() => delete errors.title}
+				/>
 				<TextField
 					label="Site description"
 					name="description"
@@ -111,6 +117,7 @@
 					quietLimit
 					bind:value={values.site.description}
 					error={errors.description}
+					oninput={() => delete errors.description}
 				/>
 			</div>
 		</Card>
@@ -189,7 +196,13 @@
 
 		<Card title="Header" description="The bar at the top of every page.">
 			<div class="fields">
-				<TextField label="Logo text" name="logoText" bind:value={values.site.logoText} error={errors.logoText} />
+				<TextField
+					label="Logo text"
+					name="logoText"
+					bind:value={values.site.logoText}
+					error={errors.logoText}
+					oninput={() => delete errors.logoText}
+				/>
 				<Toggle
 					label="Show logo"
 					description="The logo at the top left."
@@ -214,9 +227,16 @@
 						limit={60}
 						quietLimit
 						bind:value={values.site.copyrightName}
-						error={errors.copyrightName}
+						error={values.theme.showCopyright ? errors.copyrightName : null}
+						oninput={() => delete errors.copyrightName}
 					/>
-					<TextField label="Footer note" name="footerNote" bind:value={values.site.footerNote} error={errors.footerNote} />
+					<TextField
+						label="Footer note"
+						name="footerNote"
+						bind:value={values.site.footerNote}
+						error={errors.footerNote}
+						oninput={() => delete errors.footerNote}
+					/>
 				</div>
 				<Toggle
 					label="Show copyright"
@@ -251,6 +271,7 @@
 					autocomplete="username"
 					bind:value={values.email}
 					error={errors.email}
+					oninput={() => delete errors.email}
 				/>
 				<Button block onclick={openPassword}><Lock size={16} /> Change password</Button>
 			</div>
@@ -258,7 +279,7 @@
 	</div>
 
 	<SaveBar show={dirty || saving}>
-		<Button onclick={() => (values = JSON.parse(JSON.stringify(saved)))} disabled={saving}>Discard</Button>
+		<Button onclick={() => ((values = JSON.parse(JSON.stringify(saved))), (errors = {}))} disabled={saving}>Discard</Button>
 		<Button type="submit" variant="primary" loading={saving}>
 			{#if !saving}<Save size={16} />{/if}
 			{saving ? 'Saving...' : 'Save changes'}
@@ -296,6 +317,7 @@
 				autocomplete="current-password"
 				bind:value={pw.current}
 				error={pwErrors.current}
+				oninput={() => delete pwErrors.current}
 			/>
 			<TextField
 				label="New password"
@@ -304,6 +326,7 @@
 				autocomplete="new-password"
 				bind:value={pw.next}
 				error={pwErrors.next}
+				oninput={() => (delete pwErrors.next, delete pwErrors.confirm)}
 				helper="At least 10 characters."
 			/>
 			<TextField
@@ -313,6 +336,7 @@
 				autocomplete="new-password"
 				bind:value={pw.confirm}
 				error={pwErrors.confirm}
+				oninput={() => delete pwErrors.confirm}
 			/>
 		</form>
 		{#snippet footer()}

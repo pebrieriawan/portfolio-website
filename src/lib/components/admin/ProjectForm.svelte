@@ -169,6 +169,7 @@
 				placeholder="One or two sentences for the project card."
 				bind:value={v.description}
 				error={fieldErrors.description && v.description.length <= 120 ? fieldErrors.description : null}
+				oninput={() => delete fieldErrors.description}
 				helper="Shown on the card, up to two lines."
 			/>
 		</Card>

@@ -238,7 +238,7 @@
 					name="linkText"
 					bind:value={values.linkText}
 					maxlength={40}
-					error={errors.linkText}
+					error={data.contact.bookingUrl ? errors.linkText : null}
 					helper="Shown after the message."
 					oninput={() => delete errors.linkText}
 				/>
@@ -247,7 +247,7 @@
 	</div>
 
 	<SaveBar show={dirty || saving}>
-		<Button onclick={() => (values = { ...saved })} disabled={saving}>Discard</Button>
+		<Button onclick={() => ((values = { ...saved }), (errors = {}))} disabled={saving}>Discard</Button>
 		<Button type="submit" variant="primary" loading={saving}>
 			{#if !saving}<Save size={16} />{/if}
 			{saving ? 'Saving...' : 'Save changes'}
