@@ -1,3 +1,9 @@
+<script lang="ts" module>
+	// Shared by every switch on the page, so the one in the phone menu and the one in the
+	// header always say the same.
+	let theme = $state<'light' | 'dark'>('light');
+</script>
+
 <script lang="ts">
 	import Moon from '#lib/components/icons/Moon.svelte';
 	import Sun from '#lib/components/icons/Sun.svelte';
@@ -5,7 +11,6 @@
 	import { currentTheme, toggleTheme } from '#lib/theme.ts';
 
 	let { cookie = 'theme', size = 18, strokeWidth = 2 }: { cookie?: 'theme' | 'admin_theme'; size?: number; strokeWidth?: number } = $props();
-	let theme = $state<'light' | 'dark'>('light');
 
 	onMount(() => {
 		theme = currentTheme();
