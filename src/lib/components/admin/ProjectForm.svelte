@@ -14,6 +14,7 @@
 	import Toggle from '#lib/components/ui/Toggle.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
+	import { api, problem, signedOut } from '#lib/actions.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { isGithubUrl } from '#lib/project-source.ts';
 	import SaveBar from './SaveBar.svelte';
@@ -87,11 +88,10 @@
 		uploading = true;
 		const body = new FormData();
 		body.set('file', file);
-		const res = await fetch('/admin/api/files', { method: 'POST', body });
-		const data = await res.json().catch(() => ({}));
+		const res = await api<{ icon: string }>('/admin/api/files', 'POST', body);
 		uploading = false;
-		if (!res.ok) return (iconError = data.message ?? 'Could not upload the icon.');
-		v.icon = data.icon;
+		if (!res.ok) return (iconError = res.message);
+		v.icon = res.data.icon;
 		v.iconSvg = null;
 		iconLabel = 'Your upload';
 	}
@@ -106,7 +106,7 @@
 		saving = true;
 		return async ({ result }) => {
 			saving = false;
-			if (result.type === 'success' || result.type === 'redirect') {
+			if (result.type === 'success' || (result.type === 'redirect' && !signedOut(result))) {
 				saved = pick();
 				toast('Project saved. Your site is updated.');
 				await goto(result.type === 'redirect' ? result.location : next, { invalidateAll: true });
@@ -114,7 +114,7 @@
 				fieldErrors = (result.data?.errors as Record<string, string>) ?? {};
 				toast('Check the fields marked in red.', 'error');
 			} else {
-				toast('Something went wrong. Try again.', 'error');
+				toast(problem(result), 'error');
 			}
 		};
 	}}

@@ -15,6 +15,7 @@
 	import Toggle from '#lib/components/ui/Toggle.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
+	import { problem } from '#lib/actions.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import ColorPicker from '#lib/components/admin/ColorPicker.svelte';
 	import { applyAccent } from '#lib/accent.ts';
@@ -85,7 +86,7 @@
 				errors = (result.data?.errors as Record<string, string>) ?? {};
 				toast('Check the fields marked in red.', 'error');
 			} else {
-				toast('Something went wrong. Try again.', 'error');
+				toast(problem(result), 'error');
 			}
 		};
 	}}
@@ -304,7 +305,7 @@
 					} else if (result.type === 'failure') {
 						pwErrors = (result.data?.errors as Record<string, string>) ?? {};
 					} else {
-						toast('Something went wrong. Try again.', 'error');
+						toast(problem(result), 'error');
 					}
 				};
 			}}

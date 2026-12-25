@@ -4,6 +4,7 @@
 	import X from '#lib/components/icons/X.svelte';
 	import Search from '#lib/components/icons/Search.svelte';
 	import Spinner from '#lib/components/ui/Spinner.svelte';
+	import { api } from '#lib/actions.ts';
 
 	interface Result {
 		ref: string;
@@ -21,6 +22,7 @@
 	let q = $state('');
 	let results = $state<Result[]>([]);
 	let loading = $state(true);
+	let message = $state('');
 	let panel: HTMLDivElement;
 	// On phones the keyboard would cover the icons right away, so it waits for a tap.
 	const typing = typeof matchMedia === 'undefined' || !matchMedia('(pointer: coarse)').matches;
@@ -30,10 +32,10 @@
 	async function search(query: string) {
 		const id = ++request;
 		loading = true;
-		const res = await fetch(`/admin/api/icons?set=fc&limit=120&q=${encodeURIComponent(query)}`);
-		const data = await res.json();
+		const res = await api<{ results: Result[] }>(`/admin/api/icons?set=fc&limit=120&q=${encodeURIComponent(query)}`, 'GET');
 		if (id !== request) return;
-		results = data.results;
+		message = res.message;
+		results = res.ok ? res.data.results : [];
 		loading = false;
 	}
 
@@ -86,7 +88,7 @@
 				{@html r.svg}
 			</button>
 		{:else}
-			<p class="none t-small muted">{loading ? '' : 'No icons match. Try another word.'}</p>
+			<p class="none t-small muted">{loading ? '' : message || 'No icons match. Try another word.'}</p>
 		{/each}
 		{#if loading && !results.length}<span class="loading"><Spinner /></span>{/if}
 	</div>

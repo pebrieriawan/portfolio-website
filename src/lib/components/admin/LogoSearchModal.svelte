@@ -4,6 +4,7 @@
 	import Check from '#lib/components/icons/Check.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Spinner from '#lib/components/ui/Spinner.svelte';
+	import { api } from '#lib/actions.ts';
 
 	interface Result {
 		ref: string;
@@ -26,6 +27,7 @@
 	let results = $state<Result[]>([]);
 	let total = $state(0);
 	let loading = $state(true);
+	let message = $state('');
 	let busy = $state<string | null>(null);
 	let request = 0;
 	let timer: ReturnType<typeof setTimeout>;
@@ -36,11 +38,14 @@
 		timer = setTimeout(async () => {
 			const id = ++request;
 			loading = true;
-			const res = await fetch(`/admin/api/icons?set=logos&limit=50&q=${encodeURIComponent(query)}`);
-			const data = await res.json();
+			const res = await api<{ results: Result[]; total: number }>(
+				`/admin/api/icons?set=logos&limit=50&q=${encodeURIComponent(query)}`,
+				'GET'
+			);
 			if (id !== request) return;
-			results = data.results;
-			total = data.total;
+			message = res.message;
+			results = res.ok ? res.data.results : [];
+			total = res.ok ? res.data.total : 0;
 			loading = false;
 		}, query ? 150 : 0);
 	});
@@ -76,7 +81,7 @@
 				</button>
 			</li>
 		{:else}
-			{#if !loading}<li class="none t-small muted">No logos match. Try another word.</li>{/if}
+			{#if !loading}<li class="none t-small muted">{message || 'No logos match. Try another word.'}</li>{/if}
 		{/each}
 		{#if loading && !results.length}<li class="none"><Spinner /></li>{/if}
 	</ul>

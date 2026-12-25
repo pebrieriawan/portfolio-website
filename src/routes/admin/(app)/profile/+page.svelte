@@ -18,7 +18,7 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
-	import { postAction } from '#lib/actions.ts';
+	import { postAction, problem } from '#lib/actions.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { formatSize } from '#lib/format.ts';
 
@@ -163,7 +163,7 @@
 				errors = (result.data?.errors as Record<string, string>) ?? {};
 				toast('Check the fields marked in red.', 'error');
 			} else {
-				toast('Something went wrong. Try again.', 'error');
+				toast(problem(result), 'error');
 			}
 		};
 	}}

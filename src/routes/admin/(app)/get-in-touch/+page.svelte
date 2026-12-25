@@ -16,7 +16,7 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import UnsavedGuard from '#lib/components/ui/UnsavedGuard.svelte';
-	import { api, postAction } from '#lib/actions.ts';
+	import { api, postAction, problem } from '#lib/actions.ts';
 	import { hoursText, zoneName, type Hours, type HoursBlock } from '#lib/availability.ts';
 	import { shortBookingLink } from '#lib/booking.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -74,6 +74,7 @@
 		calError = null;
 		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'GET').catch(() => null);
 		if (res?.ok) hours = res.data.hours;
+		else if (res?.status === 401) calError = 'Sign in again';
 		else calError = res?.data?.reason === 'key' ? 'API key not accepted' : "Can't reach Cal.com";
 		checking = false;
 	}
@@ -84,7 +85,7 @@
 	async function saveHours(block: HoursBlock) {
 		const res = await api<{ hours: Hours | null; reason?: string }>('/admin/api/availability', 'PUT', block).catch(() => null);
 		if (!res?.ok) {
-			return res?.data?.reason === 'key' ? res.message : "Couldn't save to Cal.com. Try again.";
+			return res?.data?.reason === 'key' || res?.status === 401 ? res.message : "Couldn't save to Cal.com. Try again.";
 		}
 		hours = res.data.hours;
 		editingHours = false;
@@ -113,7 +114,7 @@
 				errors = (result.data?.errors as Record<string, string>) ?? {};
 				toast('Check the fields marked in red.', 'error');
 			} else {
-				toast('Something went wrong. Try again.', 'error');
+				toast(problem(result), 'error');
 			}
 		};
 	}}

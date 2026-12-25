@@ -6,6 +6,8 @@
 	import Plus from '#lib/components/icons/Plus.svelte';
 	import Save from '#lib/components/icons/Save.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { api } from '#lib/actions.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -176,10 +178,10 @@
 		searching = true;
 		searchTimer = setTimeout(async () => {
 			const id = ++searchId;
-			const res = await fetch(`/admin/api/icons?set=logos&limit=40&q=${encodeURIComponent(query)}`);
-			const data = res.ok ? await res.json() : { results: [] };
+			const res = await api<{ results: typeof found }>(`/admin/api/icons?set=logos&limit=40&q=${encodeURIComponent(query)}`, 'GET');
 			if (id !== searchId) return;
-			found = data.results;
+			if (!res.ok) toast(res.message, 'error');
+			found = res.ok ? res.data.results : [];
 			searching = false;
 		}, 150);
 	});

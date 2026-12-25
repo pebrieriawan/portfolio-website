@@ -8,7 +8,8 @@ let nextId = 1;
 
 export const toasts = $state<Toast[]>([]);
 
-export function toast(message: string, tone: Toast['tone'] = 'success', ms = 3200) {
+/** Longer messages stay a little longer, so there's time to read them. */
+export function toast(message: string, tone: Toast['tone'] = 'success', ms = Math.max(3200, message.length * 80)) {
 	const id = nextId++;
 	toasts.push({ id, message, tone });
 	setTimeout(() => dismiss(id), ms);
