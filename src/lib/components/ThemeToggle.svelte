@@ -15,16 +15,15 @@
 </script>
 
 <button class="toggle" type="button" aria-label={label} title={label} onclick={() => (theme = toggleTheme(cookie))}>
-	<!-- moon in light mode, sun in dark mode; CSS picks the right one before hydration -->
+	<!-- Moon in light mode, sun in dark mode, in the same spot. CSS picks the right one before hydration. -->
 	<span class="moon"><Moon {size} {strokeWidth} /></span>
 	<span class="sun"><Sun {size} {strokeWidth} /></span>
 </button>
 
 <style>
 	.toggle {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
+		display: inline-grid;
+		place-content: center;
 		width: 36px;
 		height: 36px;
 		border-radius: 8px;
@@ -39,22 +38,35 @@
 	}
 	.toggle span {
 		display: inline-flex;
+		grid-area: 1 / 1;
 	}
+	/* The icon that isn't showing is turned, smaller and see-through. */
 	.sun {
-		display: none !important;
+		opacity: 0;
+		transform: rotate(60deg) scale(0.6);
 	}
 	:global([data-theme='dark']) .sun {
-		display: inline-flex !important;
+		opacity: 1;
+		transform: none;
 	}
 	:global([data-theme='dark']) .moon {
-		display: none !important;
+		opacity: 0;
+		transform: rotate(60deg) scale(0.6);
 	}
 	@media (prefers-color-scheme: dark) {
 		:global(:root:not([data-theme])) .sun {
-			display: inline-flex !important;
+			opacity: 1;
+			transform: none;
 		}
 		:global(:root:not([data-theme])) .moon {
-			display: none !important;
+			opacity: 0;
+			transform: rotate(60deg) scale(0.6);
 		}
+	}
+	/* Moves only while the theme switches, so the right icon is there at once on page load. */
+	:global(:root.theme-switching) .toggle span {
+		transition:
+			opacity 0.4s var(--ease-out),
+			transform 0.4s var(--ease-out);
 	}
 </style>

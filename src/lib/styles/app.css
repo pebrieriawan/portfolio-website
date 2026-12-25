@@ -211,28 +211,60 @@
 	}
 }
 
-/* Light and dark switch (see lib/theme.ts). */
-/* Circle reveal: the dark snapshot sits on top and is clipped by a circle. */
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation: none;
-	mix-blend-mode: normal;
+/*
+ * Light and dark switch (see lib/theme.ts). The color tokens are registered as
+ * colors, so the root fades them and everything on the page follows in step.
+ */
+@property --bg-page { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-subtle { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-inverse { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-primary { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-secondary { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-inverse { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-default { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-card { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --info-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --info-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --neutral-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --neutral-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --success-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --success-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --danger-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --danger-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --danger-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --warning-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --scrim { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-subtle { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-on { syntax: '<color>'; inherits: true; initial-value: transparent; }
+:root.theme-switching {
+	/* Listed by name, as "all" leaves out custom properties in some browsers. */
+	transition: 0.25s ease;
+	transition-property:
+		--bg-page, --bg-surface, --bg-subtle, --bg-inverse,
+		--text-primary, --text-secondary, --text-muted, --text-inverse,
+		--border-default, --border-card, --border-strong,
+		--info-text, --info-bg, --neutral-text, --neutral-bg, --success-text, --success-bg,
+		--danger-text, --danger-bg, --danger-solid, --warning-text, --scrim,
+		--accent, --accent-subtle, --accent-strong, --accent-on;
 }
-:root[data-theme-switch='dark']::view-transition-new(root),
-:root[data-theme-switch='light']::view-transition-old(root) {
-	z-index: 1;
-}
-:root.theme-switching,
+/* Colors that ease on their own, such as hover states, would trail behind the fade. */
 :root.theme-switching *,
 :root.theme-switching *::before,
 :root.theme-switching *::after {
-	transition:
-		background-color 0.35s ease,
-		border-color 0.35s ease,
-		color 0.35s ease,
-		fill 0.35s ease,
-		stroke 0.35s ease,
-		box-shadow 0.35s ease !important;
+	transition-property: opacity, transform !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	:root.theme-switching,
+	:root.theme-switching *,
+	:root.theme-switching *::before,
+	:root.theme-switching *::after {
+		transition: none !important;
+	}
 }
 
 /* ---------- Base ---------- */
