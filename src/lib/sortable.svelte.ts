@@ -22,6 +22,8 @@ export class Sortable<T> {
 	#ghost: HTMLElement | null = null;
 	#offset = { x: 0, y: 0 };
 	#size = { width: 0, height: 0 };
+	/** The middle of every place in the list, from its top left corner. */
+	#places: { x: number; y: number }[] = [];
 	#before = '';
 	#opts: SortableOptions<T>;
 
@@ -40,12 +42,20 @@ export class Sortable<T> {
 	start = (e: PointerEvent, index: number) => {
 		if (e.button !== 0) return;
 		e.preventDefault();
-		const el = this.#elements()[index];
-		if (!el) return;
+		const container = this.#opts.container();
+		const elements = this.#elements();
+		const el = elements[index];
+		if (!container || !el) return;
 		const rect = el.getBoundingClientRect();
 		this.#before = this.#order();
 		this.#offset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 		this.#size = { width: rect.width, height: rect.height };
+		// Read once, from the layout: getBoundingClientRect follows items that are still gliding
+		// to a new place, and badges wrap differently after every move.
+		this.#places = elements.map((item) => ({
+			x: item.offsetLeft - container.offsetLeft + item.offsetWidth / 2,
+			y: item.offsetTop - container.offsetTop + item.offsetHeight / 2
+		}));
 
 		const ghost = el.cloneNode(true) as HTMLElement;
 		ghost.removeAttribute('data-sort-item');
@@ -69,26 +79,24 @@ export class Sortable<T> {
 	#move = (e: PointerEvent) => {
 		if (this.dragging === null || !this.#ghost) return;
 		const box = this.#opts.container()?.getBoundingClientRect();
+		if (!box) return;
 		const { width, height } = this.#size;
 		let left = e.clientX - this.#offset.x;
 		let top = e.clientY - this.#offset.y;
-		if (box) {
-			// Keep the lifted copy inside the card.
-			if (this.#opts.axis !== 'xy') left = box.left;
-			left = clamp(left, box.left, box.right - width);
-			top = clamp(top, box.top, box.bottom - height);
-		}
+		// Keep the lifted copy inside the card.
+		if (this.#opts.axis !== 'xy') left = box.left;
+		left = clamp(left, box.left, box.right - width);
+		top = clamp(top, box.top, box.bottom - height);
 		this.#ghost.style.left = `${left}px`;
 		this.#ghost.style.top = `${top}px`;
 
 		// Drop where the middle of the lifted copy is.
-		const cx = left + width / 2;
-		const cy = top + height / 2;
+		const cx = left - box.left + width / 2;
+		const cy = top - box.top + height / 2;
 		let nearest = this.dragging;
 		let best = Infinity;
-		this.#elements().forEach((el, i) => {
-			const r = el.getBoundingClientRect();
-			const d = Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2));
+		this.#places.forEach((place, i) => {
+			const d = Math.hypot(cx - place.x, cy - place.y);
 			if (d < best) {
 				best = d;
 				nearest = i;
