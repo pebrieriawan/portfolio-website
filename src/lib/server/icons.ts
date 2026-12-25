@@ -100,6 +100,11 @@ function tintMonochrome(body: string) {
 	return body.replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, '$1="currentColor"');
 }
 
+/** The MySQL dolphin is too dark a blue for dark mode, so it takes its color from app.css. */
+function tintMysql(body: string) {
+	return body.replaceAll('fill="#00546b"', 'style="fill: var(--logo-mysql)"');
+}
+
 /** SVG markup for an icon reference, or null for uploads and unknown icons. */
 export function iconSvg(ref: string | null | undefined): string | null {
 	if (!ref) return null;
@@ -110,7 +115,9 @@ export function iconSvg(ref: string | null | undefined): string | null {
 	let svg: string | null = null;
 	if (data) {
 		const rendered = iconToSVG(data, { height: '100%', width: '100%' });
-		const body = replaceIDs(prefix === 'logos' ? tintMonochrome(rendered.body) : rendered.body);
+		const body = replaceIDs(
+			ref === 'logos:mysql-icon' ? tintMysql(rendered.body) : prefix === 'logos' ? tintMonochrome(rendered.body) : rendered.body
+		);
 		svg = iconToHTML(body, { ...rendered.attributes, 'aria-hidden': 'true', focusable: 'false' });
 	}
 	cache.set(ref, svg);

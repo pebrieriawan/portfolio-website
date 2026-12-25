@@ -40,6 +40,7 @@
 	--accent-subtle: #fef3c7;
 	--accent-strong: #b45309;
 	--accent-on: #18181b;
+	--logo-mysql: #00546b;
 
 	/* effects */
 	--shadow-card: 0 1px 3px 0 #00000014, 0 4px 12px 0 #0000000d;
@@ -77,6 +78,7 @@
 	--accent-subtle: #3a2a0a;
 	--accent-strong: #fbbf24;
 	--accent-on: #18181b;
+	--logo-mysql: #2ea3c4;
 	--shadow-card: 0 1px 3px 0 #00000014, 0 4px 12px 0 #0000000d;
 	color-scheme: dark;
 }
@@ -109,6 +111,7 @@
 		--accent-subtle: #3a2a0a;
 		--accent-strong: #fbbf24;
 		--accent-on: #18181b;
+		--logo-mysql: #2ea3c4;
 		color-scheme: dark;
 	}
 }
@@ -241,6 +244,7 @@
 @property --accent-subtle { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --accent-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --accent-on { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --logo-mysql { syntax: '<color>'; inherits: true; initial-value: transparent; }
 :root.theme-switching {
 	/* Listed by name, as "all" leaves out custom properties in some browsers. */
 	transition: 0.25s ease;
@@ -250,7 +254,7 @@
 		--border-default, --border-card, --border-strong,
 		--info-text, --info-bg, --neutral-text, --neutral-bg, --success-text, --success-bg,
 		--danger-text, --danger-bg, --danger-solid, --warning-text, --scrim,
-		--accent, --accent-subtle, --accent-strong, --accent-on;
+		--accent, --accent-subtle, --accent-strong, --accent-on, --logo-mysql;
 }
 /* Colors that ease on their own, such as hover states, would trail behind the fade. */
 :root.theme-switching *,
