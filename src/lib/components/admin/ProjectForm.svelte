@@ -137,7 +137,8 @@
 	<input type="hidden" name="icon" value={v.icon} />
 	{#if v.repoId}<input type="hidden" name="repoId" value={v.repoId} />{/if}
 
-	<div class="layout">
+	<!-- Saving leaves this page, so the fields wait until it's done. -->
+	<div class="layout" inert={saving}>
 		<Card title="Details" description="What people see on the project card." gap={22}>
 			<div class="row2">
 				<TextField

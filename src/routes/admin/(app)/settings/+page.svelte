@@ -73,13 +73,15 @@
 	novalidate
 	use:enhance={() => {
 		saving = true;
+		// What's typed while this runs stays unsaved.
+		const sent = $state.snapshot(values);
 		return async ({ result, update }) => {
 			saving = false;
 			if (result.type === 'success') {
 				errors = {};
-				saved = JSON.parse(JSON.stringify(values));
+				saved = sent;
 				// Show the new accent in the admin straight away.
-				applyAccent(values.theme.accent, values.theme.customAccent);
+				applyAccent(sent.theme.accent, sent.theme.customAccent);
 				toast('Settings saved. Your site is updated.');
 				await update({ reset: false, invalidateAll: true });
 			} else if (result.type === 'failure') {

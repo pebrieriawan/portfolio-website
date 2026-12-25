@@ -49,15 +49,17 @@
 		if (linkBusy) return;
 		linkBusy = true;
 		const body = new FormData();
-		body.set('bookingUrl', link);
+		const sent = link;
+		body.set('bookingUrl', sent);
 		const res = await postAction('?/link', body);
 		linkBusy = false;
 		if (!res.ok) {
 			linkError = res.message;
 			return;
 		}
-		editing = false;
-		toast(link.trim() ? 'Booking link saved' : 'Booking link removed');
+		// Stays open when something was typed while saving.
+		if (link === sent) editing = false;
+		toast(sent.trim() ? 'Booking link saved' : 'Booking link removed');
 	}
 
 	// Availability: kept on Cal.com. The last known hours show until Cal.com answers.
@@ -103,11 +105,13 @@
 	novalidate
 	use:enhance={() => {
 		saving = true;
+		// What's typed while this runs stays unsaved.
+		const sent = $state.snapshot(values);
 		return async ({ result, update }) => {
 			saving = false;
 			if (result.type === 'success') {
 				errors = {};
-				saved = { ...values };
+				saved = sent;
 				toast('Changes saved');
 				await update({ reset: false });
 			} else if (result.type === 'failure') {

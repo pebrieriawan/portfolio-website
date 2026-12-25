@@ -122,15 +122,17 @@
 		e.preventDefault();
 		emailBusy = true;
 		const body = new FormData();
-		body.set('email', email);
+		const sent = email;
+		body.set('email', sent);
 		const res = await postAction('?/email', body);
 		emailBusy = false;
 		if (!res.ok) {
 			emailError = res.message;
 			return;
 		}
-		editingEmail = false;
-		toast(email.trim() ? 'Email saved' : 'Email removed');
+		// Stays open when something was typed while saving.
+		if (email === sent) editingEmail = false;
+		toast(sent.trim() ? 'Email saved' : 'Email removed');
 	}
 	const isGmail = $derived(/@(gmail|googlemail)\.com$/i.test(data.profile.email));
 </script>
@@ -152,11 +154,13 @@
 	class="page"
 	use:enhance={() => {
 		saving = true;
+		// What's typed while this runs stays unsaved.
+		const sent = $state.snapshot(values);
 		return async ({ result, update }) => {
 			saving = false;
 			if (result.type === 'success') {
 				errors = {};
-				saved = { ...values };
+				saved = sent;
 				toast('Changes saved');
 				await update({ reset: false, invalidateAll: true });
 			} else if (result.type === 'failure') {
