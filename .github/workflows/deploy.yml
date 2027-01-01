@@ -1,0 +1,46 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    # Forks have no Azure credentials, so they skip this.
+    if: github.repository == 'pebrieriawan/portfolio-website'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm prune --omit=dev
+
+      - name: Collect what the server needs
+        run: |
+          mkdir release
+          mv build node_modules package.json release/
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_6C0C2758D95F448F8E14100EB1E854B8 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_A5AD25085BEA47C9A76F4AD9F2555612 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_D05F2CF459AF48569643DB559F9661DE }}
+
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: pebrieriawan
+          package: release
